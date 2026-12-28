@@ -28,16 +28,23 @@ class WorldModel:
         self.doors = {}      # door id -> one record shared by the rooms on both sides
         self.current_room = None
         self.last_step = None
+        self.ignored = []    # old or duplicate observations we refused, and why
 
     # ---------------------------------------------------------- Round 2 API
     def update_world_model(self, observation):
         # Supplied data uses "t", the simulator uses "step".
         step = observation["step"] if "step" in observation else observation["t"]
         room = observation["location_id"]
+        # An old or repeated observation must not move the robot back or count evidence twice.
+        if self.last_step is not None and step <= self.last_step:
+            self.ignored.append({"step": step, "location": room, "last_step": self.last_step,
+                                 "reason": "duplicate step" if step == self.last_step else "older than the last step"})
+            return
         # If a step was skipped we do not know which room the robot came from.
         previous = self.current_room if self.last_step is not None and step == self.last_step + 1 else None
 
         self._see_room(room, observation["exits"], step)
+        self._average_pose(self.rooms[room], observation["pose"])
         action = observation.get("last_action") or {}
         outcome = observation.get("last_outcome") or {}
         # Only this action can change a doorway. RETURN may jump several rooms, so it is ignored.
@@ -66,12 +73,13 @@ class WorldModel:
                                                  "source": door["history"][0]["step"], "glimpses": door["glimpses"]}
         # Return a copy so that callers cannot change our beliefs.
         return copy.deepcopy({"step": self.last_step, "current_room": self.current_room, "rooms": self.rooms,
-                              "doors": self.doors, "inferred_rooms": inferred})
+                              "doors": self.doors, "inferred_rooms": inferred, "ignored": self.ignored})
 
     # ---------------------------------------------------------- rooms and doorways
     def _see_room(self, room, exits, step):
         if room not in self.rooms:
-            self.rooms[room] = {"id": room, "status": "known", "first_seen_step": step, "exits": {}, "history": []}
+            self.rooms[room] = {"id": room, "status": "known", "first_seen_step": step, "xy": [0.0, 0.0],
+                                "pose_count": 0, "exits": {}, "history": []}
         self.rooms[room]["last_seen_step"] = step
         for e in exits:
             # Supplied data: "N". Simulator: {"direction": "N", "doorway": true}.
@@ -79,6 +87,12 @@ class WorldModel:
                 self._door(room, e, step)
             elif e.get("doorway", True):
                 self._door(room, e["direction"], step)
+
+    def _average_pose(self, room, pose):
+        """Poses are noisy, so a room's position is the running average of every pose recorded in it."""
+        n = room["pose_count"]
+        room["xy"] = [(room["xy"][0] * n + pose["x"]) / (n + 1), (room["xy"][1] * n + pose["y"]) / (n + 1)]
+        room["pose_count"] = n + 1
 
     def _door(self, room, direction, step):
         """Find the doorway on this side of the room, or create it as untried."""
@@ -163,16 +177,19 @@ class WorldModel:
         raise NotImplementedError
 
     def connection_between(self, room_a, room_b):
-        """-> the doorway joining two rooms directly. "connected" is None when we cannot tell."""
+        """-> the doorway joining two rooms directly, and whether the robot can walk through it now.
+        "connected" and "passable" are None when we cannot tell."""
         for door in self.doors.values():
             if room_a != room_b and room_a in door["sides"] and room_b in door["sides"]:
-                return {"connected": True, "door": copy.deepcopy(door)}
+                passable = {"open": True, "blocked": False, "unknown": None}[door["state"]]
+                return {"connected": True, "passable": passable, "door": copy.deepcopy(door)}
         # If we know where every exit of one room leads, a direct doorway is ruled out.
         for room in (room_a, room_b):
             if room in self.rooms and all(len(self.doors[d]["sides"]) == 2 for d in self.rooms[room]["exits"].values()):
-                return {"connected": False, "status": "inferred", "source": self.rooms[room]["last_seen_step"],
+                return {"connected": False, "passable": False, "status": "inferred",
+                        "source": self.rooms[room]["last_seen_step"],
                         "reason": f"every exit of {room} leads to another room"}
-        return {"connected": None, "status": "unknown", "source": self.last_step,
+        return {"connected": None, "passable": None, "status": "unknown", "source": self.last_step,
                 "reason": "no doorway seen between them, but some exits are untried"}
 
     def reachable_rooms(self, start):

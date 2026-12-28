@@ -1,0 +1,544 @@
+{
+  "demo": "5_contradiction",
+  "input": "all observations: show old and new beliefs",
+  "output": {
+    "step": 22,
+    "current_room": "R4",
+    "rooms": {
+      "R0": {
+        "id": "R0",
+        "status": "known",
+        "first_seen_step": 0,
+        "xy": [
+          -0.08,
+          0.03
+        ],
+        "pose_count": 2,
+        "exits": {
+          "N": "R0:N"
+        },
+        "history": [],
+        "last_seen_step": 1
+      },
+      "R1": {
+        "id": "R1",
+        "status": "known",
+        "first_seen_step": 2,
+        "xy": [
+          0.09500000000000001,
+          4.131666666666666
+        ],
+        "pose_count": 6,
+        "exits": {
+          "E": "R1:E",
+          "N": "R1:N",
+          "S": "R0:N",
+          "W": "R1:W"
+        },
+        "history": [],
+        "last_seen_step": 20
+      },
+      "R2": {
+        "id": "R2",
+        "status": "known",
+        "first_seen_step": 4,
+        "xy": [
+          4.1033333333333335,
+          3.9133333333333336
+        ],
+        "pose_count": 3,
+        "exits": {
+          "N": "R2:N",
+          "W": "R1:E"
+        },
+        "history": [],
+        "last_seen_step": 21
+      },
+      "R4": {
+        "id": "R4",
+        "status": "known",
+        "first_seen_step": 6,
+        "xy": [
+          4.085,
+          7.852499999999999
+        ],
+        "pose_count": 4,
+        "exits": {
+          "S": "R2:N",
+          "W": "R4:W"
+        },
+        "history": [],
+        "last_seen_step": 22
+      },
+      "R5": {
+        "id": "R5",
+        "status": "known",
+        "first_seen_step": 8,
+        "xy": [
+          0.006,
+          8.038
+        ],
+        "pose_count": 5,
+        "exits": {
+          "E": "R4:W",
+          "S": "R1:N"
+        },
+        "history": [],
+        "last_seen_step": 17
+      },
+      "R3": {
+        "id": "R3",
+        "status": "known",
+        "first_seen_step": 11,
+        "xy": [
+          -4.093333333333334,
+          3.883333333333333
+        ],
+        "pose_count": 3,
+        "exits": {
+          "E": "R1:W"
+        },
+        "history": [],
+        "last_seen_step": 19
+      }
+    },
+    "doors": {
+      "R0:N": {
+        "id": "R0:N",
+        "sides": {
+          "R0": "N",
+          "R1": "S"
+        },
+        "state": "open",
+        "status": "known",
+        "source": 2,
+        "glimpses": [
+          {
+            "step": 1,
+            "from": "R0",
+            "labels": []
+          },
+          {
+            "step": 3,
+            "from": "R1",
+            "labels": []
+          }
+        ],
+        "history": [
+          {
+            "step": 0,
+            "event": "seen",
+            "from": "R0",
+            "direction": "N"
+          },
+          {
+            "step": 2,
+            "event": "seen",
+            "from": "R1",
+            "direction": "S"
+          },
+          {
+            "step": 2,
+            "event": "merged",
+            "before": {
+              "R0:N": {
+                "state": "unknown",
+                "source": 0
+              },
+              "R1:S": {
+                "state": "unknown",
+                "source": 2
+              }
+            }
+          },
+          {
+            "step": 2,
+            "event": "crossed",
+            "from": "R0",
+            "to": "R1",
+            "direction": "N"
+          }
+        ]
+      },
+      "R1:E": {
+        "id": "R1:E",
+        "sides": {
+          "R1": "E",
+          "R2": "W"
+        },
+        "state": "open",
+        "status": "known",
+        "source": 21,
+        "glimpses": [
+          {
+            "step": 3,
+            "from": "R1",
+            "labels": [
+              "sofa"
+            ]
+          },
+          {
+            "step": 5,
+            "from": "R2",
+            "labels": []
+          }
+        ],
+        "history": [
+          {
+            "step": 2,
+            "event": "seen",
+            "from": "R1",
+            "direction": "E"
+          },
+          {
+            "step": 4,
+            "event": "seen",
+            "from": "R2",
+            "direction": "W"
+          },
+          {
+            "step": 4,
+            "event": "merged",
+            "before": {
+              "R1:E": {
+                "state": "unknown",
+                "source": 2
+              },
+              "R2:W": {
+                "state": "unknown",
+                "source": 4
+              }
+            }
+          },
+          {
+            "step": 4,
+            "event": "crossed",
+            "from": "R1",
+            "to": "R2",
+            "direction": "E"
+          },
+          {
+            "step": 21,
+            "event": "crossed",
+            "from": "R1",
+            "to": "R2",
+            "direction": "E"
+          }
+        ]
+      },
+      "R1:N": {
+        "id": "R1:N",
+        "sides": {
+          "R1": "N",
+          "R5": "S"
+        },
+        "state": "open",
+        "status": "known",
+        "source": 18,
+        "glimpses": [
+          {
+            "step": 3,
+            "from": "R1",
+            "labels": [
+              "bed"
+            ]
+          },
+          {
+            "step": 9,
+            "from": "R5",
+            "labels": []
+          }
+        ],
+        "history": [
+          {
+            "step": 2,
+            "event": "seen",
+            "from": "R1",
+            "direction": "N"
+          },
+          {
+            "step": 8,
+            "event": "seen",
+            "from": "R5",
+            "direction": "S"
+          },
+          {
+            "step": 10,
+            "event": "merged",
+            "before": {
+              "R1:N": {
+                "state": "unknown",
+                "source": 2
+              },
+              "R5:S": {
+                "state": "unknown",
+                "source": 8
+              }
+            }
+          },
+          {
+            "step": 10,
+            "event": "crossed",
+            "from": "R5",
+            "to": "R1",
+            "direction": "S"
+          },
+          {
+            "step": 14,
+            "event": "crossed",
+            "from": "R1",
+            "to": "R5",
+            "direction": "N"
+          },
+          {
+            "step": 18,
+            "event": "crossed",
+            "from": "R5",
+            "to": "R1",
+            "direction": "S"
+          }
+        ]
+      },
+      "R1:W": {
+        "id": "R1:W",
+        "sides": {
+          "R1": "W",
+          "R3": "E"
+        },
+        "state": "open",
+        "status": "known",
+        "source": 20,
+        "glimpses": [
+          {
+            "step": 3,
+            "from": "R1",
+            "labels": [
+              "counter",
+              "fridge"
+            ]
+          },
+          {
+            "step": 12,
+            "from": "R3",
+            "labels": []
+          }
+        ],
+        "history": [
+          {
+            "step": 2,
+            "event": "seen",
+            "from": "R1",
+            "direction": "W"
+          },
+          {
+            "step": 11,
+            "event": "seen",
+            "from": "R3",
+            "direction": "E"
+          },
+          {
+            "step": 11,
+            "event": "merged",
+            "before": {
+              "R1:W": {
+                "state": "unknown",
+                "source": 2
+              },
+              "R3:E": {
+                "state": "unknown",
+                "source": 11
+              }
+            }
+          },
+          {
+            "step": 11,
+            "event": "crossed",
+            "from": "R1",
+            "to": "R3",
+            "direction": "W"
+          },
+          {
+            "step": 13,
+            "event": "crossed",
+            "from": "R3",
+            "to": "R1",
+            "direction": "E"
+          },
+          {
+            "step": 19,
+            "event": "crossed",
+            "from": "R1",
+            "to": "R3",
+            "direction": "W"
+          },
+          {
+            "step": 20,
+            "event": "crossed",
+            "from": "R3",
+            "to": "R1",
+            "direction": "E"
+          }
+        ]
+      },
+      "R2:N": {
+        "id": "R2:N",
+        "sides": {
+          "R2": "N",
+          "R4": "S"
+        },
+        "state": "open",
+        "status": "known",
+        "source": 22,
+        "glimpses": [
+          {
+            "step": 5,
+            "from": "R2",
+            "labels": [
+              "dining_table"
+            ]
+          },
+          {
+            "step": 7,
+            "from": "R4",
+            "labels": [
+              "sofa"
+            ]
+          }
+        ],
+        "history": [
+          {
+            "step": 4,
+            "event": "seen",
+            "from": "R2",
+            "direction": "N"
+          },
+          {
+            "step": 6,
+            "event": "seen",
+            "from": "R4",
+            "direction": "S"
+          },
+          {
+            "step": 6,
+            "event": "merged",
+            "before": {
+              "R2:N": {
+                "state": "unknown",
+                "source": 4
+              },
+              "R4:S": {
+                "state": "unknown",
+                "source": 6
+              }
+            }
+          },
+          {
+            "step": 6,
+            "event": "crossed",
+            "from": "R2",
+            "to": "R4",
+            "direction": "N"
+          },
+          {
+            "step": 22,
+            "event": "crossed",
+            "from": "R2",
+            "to": "R4",
+            "direction": "N"
+          }
+        ]
+      },
+      "R4:W": {
+        "id": "R4:W",
+        "sides": {
+          "R4": "W",
+          "R5": "E"
+        },
+        "state": "blocked",
+        "status": "known",
+        "source": 17,
+        "glimpses": [
+          {
+            "step": 7,
+            "from": "R4",
+            "labels": [
+              "bed"
+            ]
+          },
+          {
+            "step": 9,
+            "from": "R5",
+            "labels": [
+              "dining_table"
+            ]
+          }
+        ],
+        "history": [
+          {
+            "step": 6,
+            "event": "seen",
+            "from": "R4",
+            "direction": "W"
+          },
+          {
+            "step": 8,
+            "event": "seen",
+            "from": "R5",
+            "direction": "E"
+          },
+          {
+            "step": 8,
+            "event": "merged",
+            "before": {
+              "R4:W": {
+                "state": "unknown",
+                "source": 6
+              },
+              "R5:E": {
+                "state": "unknown",
+                "source": 8
+              }
+            }
+          },
+          {
+            "step": 8,
+            "event": "crossed",
+            "from": "R4",
+            "to": "R5",
+            "direction": "W"
+          },
+          {
+            "step": 15,
+            "event": "crossed",
+            "from": "R5",
+            "to": "R4",
+            "direction": "E"
+          },
+          {
+            "step": 16,
+            "event": "crossed",
+            "from": "R4",
+            "to": "R5",
+            "direction": "W"
+          },
+          {
+            "step": 17,
+            "event": "failed",
+            "from": "R5",
+            "direction": "E",
+            "reason": "door_locked",
+            "overturned": {
+              "state": "open",
+              "source": 16,
+              "status": "contradicted"
+            }
+          }
+        ]
+      }
+    },
+    "inferred_rooms": {},
+    "ignored": []
+  },
+  "status": "ok",
+  "note": ""
+}

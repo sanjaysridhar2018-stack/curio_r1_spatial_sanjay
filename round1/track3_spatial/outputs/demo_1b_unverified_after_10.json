@@ -1,0 +1,58 @@
+{
+  "demo": "1b_unverified_after_10",
+  "input": "after observations 0-9",
+  "output": [
+    {
+      "door": "R1:N",
+      "from": "R1",
+      "direction": "N",
+      "state": "unknown",
+      "status": "unknown",
+      "source": 2,
+      "glimpses": [
+        {
+          "step": 3,
+          "from": "R1",
+          "labels": [
+            "bed"
+          ]
+        }
+      ]
+    },
+    {
+      "door": "R1:W",
+      "from": "R1",
+      "direction": "W",
+      "state": "unknown",
+      "status": "unknown",
+      "source": 2,
+      "glimpses": [
+        {
+          "step": 3,
+          "from": "R1",
+          "labels": [
+            "counter",
+            "fridge"
+          ]
+        }
+      ]
+    },
+    {
+      "door": "R5:S",
+      "from": "R5",
+      "direction": "S",
+      "state": "unknown",
+      "status": "unknown",
+      "source": 8,
+      "glimpses": [
+        {
+          "step": 9,
+          "from": "R5",
+          "labels": []
+        }
+      ]
+    }
+  ],
+  "status": "ok",
+  "note": ""
+}

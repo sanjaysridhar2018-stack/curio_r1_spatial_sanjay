@@ -6,6 +6,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 TRACK = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(TRACK / "starter"))
 sys.path.insert(0, str(TRACK.parent.parent))  # for curio_env
@@ -129,6 +131,38 @@ def test_get_map_returns_a_copy():
     wm = replay(4)
     wm.get_map()["rooms"].clear()
     assert len(wm.rooms) == 3
+
+
+# ---------------------------------------------------------------- fixes after milestone 1
+def test_old_and_duplicate_observations_are_ignored():
+    wm = replay(17)
+    before = wm.get_map()
+    wm.update_world_model(OBS[17])  # duplicate: the locked door again
+    wm.update_world_model(OBS[4])   # old: the robot was in R2 then
+    after = wm.get_map()
+    assert after["current_room"] == "R5" and after["step"] == 17
+    assert after["rooms"] == before["rooms"] and after["doors"] == before["doors"]
+    assert [(i["step"], i["location"], i["last_step"]) for i in after["ignored"]] == [(17, "R5", 17), (4, "R2", 17)]
+    wm.update_world_model(OBS[18])  # the next real step still works
+    assert wm.current_room == "R1" and door(wm, "R5", "S")["source"] == 18
+
+
+def test_room_position_is_the_average_pose():
+    rooms = replay(22).get_map()["rooms"]
+    # R0 was seen at steps 0 and 1, R3 at steps 11, 12 and 19.
+    assert rooms["R0"]["xy"] == pytest.approx([(0.01 - 0.17) / 2, (0.19 - 0.13) / 2])
+    assert rooms["R3"]["xy"] == pytest.approx([(-4.11 - 4.14 - 4.03) / 3, (4.09 + 3.69 + 3.87) / 3])
+    assert rooms["R3"]["pose_count"] == 3
+
+
+def test_connection_says_whether_the_door_is_passable():
+    def answer(step, a, b):
+        c = replay(step).connection_between(a, b)
+        return c["connected"], c["passable"]
+    assert answer(16, "R4", "R5") == (True, True)
+    assert answer(17, "R4", "R5") == (True, False)   # still a doorway, but locked
+    assert answer(9, "R1", "R5") == (None, None)     # not crossed yet
+    assert answer(9, "R0", "R4") == (False, False)   # no direct doorway
 
 
 # ---------------------------------------------------------------- simulator format, with our own small house
