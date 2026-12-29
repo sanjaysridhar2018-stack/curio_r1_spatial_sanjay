@@ -1,7 +1,5 @@
 # Decisions
 
-<!-- TODO Sanjay: check that each "Why" is your own reason, and change it where it is not. -->
-
 The numbers come from `round1/track3_spatial/outputs/`, `CLAUDE.md` or the kit's code, as noted.
 
 ## Room graph or grid

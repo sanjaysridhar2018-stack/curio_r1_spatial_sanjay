@@ -7,7 +7,6 @@ changes, the new belief replaces the old one and the old evidence stays in the h
 - **Track:** 3, spatial world model
 - **Python:** 3.10 or newer, as the kit requires. Developed and tested with Python 3.13.18.
 - **Working directory:** `round1/track3_spatial/`, for every run command below
-- **Screen recording:** TODO
 
 | Read this | for |
 |---|---|
@@ -102,7 +101,7 @@ Extra fields:
 - **Not built:** `save()` and `load()` for keeping the map between runs, which the contract lists as optional
   for Round 2.
 - **Not used:** text on signs is stored, but matching ignores it.
-- **Still to do:** the screen recording, the logs in `agent/logs/`, and every TODO in the documents.
+- **Not added yet:** the screen recording, and the raw agent logs in `agent/logs/`.
 - **Other tracks:** tracks 1 and 2 are the kit's starters, unchanged.
 
 ## Credit

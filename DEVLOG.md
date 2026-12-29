@@ -3,7 +3,6 @@
 Written from the commit history. Dates are commit dates.
 
 ## 2026-12-28
-<!-- TODO Sanjay: confirm this entry, and add anything the commits do not show. -->
 - Did:
   - Imported the kit (`b7e9d0d`).
   - Built the room and doorway map with BFS routes and the first tests (`20db257`).
@@ -13,7 +12,6 @@ Written from the commit history. Dates are commit dates.
 - Next: objects.
 
 ## 2026-12-29
-<!-- TODO Sanjay: confirm this entry, and add anything the commits do not show. -->
 - Did:
   - Added `CLAUDE.md` to the repository and corrected conflicting rules (`a980cb5`, `2b56f20`).
   - Handled bad input (`fe26938`).
