@@ -1,7 +1,37 @@
 {
   "demo": "2_relation",
   "input": "cup vs saucer, after obs 0-9",
-  "output": null,
-  "status": "not_implemented",
+  "output": {
+    "pairs": [
+      {
+        "objects": [
+          "cup_1",
+          "saucer_1"
+        ],
+        "same_room": true,
+        "last_seen_steps": [
+          7,
+          7
+        ],
+        "relations": [
+          {
+            "from": "cup_1",
+            "type": "next_to",
+            "to": "saucer_1",
+            "source": 7,
+            "status": "known"
+          },
+          {
+            "from": "saucer_1",
+            "type": "next_to",
+            "to": "cup_1",
+            "source": 7,
+            "status": "known"
+          }
+        ]
+      }
+    ]
+  },
+  "status": "ok",
   "note": ""
 }

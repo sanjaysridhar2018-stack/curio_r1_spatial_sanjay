@@ -13,6 +13,9 @@ from collections import deque
 
 DIRECTIONS = ("N", "E", "S", "W")
 OPPOSITE = {"N": "S", "S": "N", "E": "W", "W": "E"}
+MATCH_LIMIT_M = 1.0      # the same object can shift this much between frames, because poses are noisy
+DUPLICATE_LIMIT_M = 0.3  # closer than this within one frame counts as one object
+MIN_CONFIDENCE = 0.5     # less certain detections are ignored, unless the object is partly hidden
 HEADING_DEG = {"N": 90.0, "E": 0.0, "S": -90.0, "W": 180.0}
 
 
@@ -27,18 +30,44 @@ def as_dict(value):
     return value if isinstance(value, dict) else {}
 
 
+def is_number(value):
+    """A real number: not NaN, not infinity, and not True or False."""
+    return type(value) in (int, float) and math.isfinite(value)
+
+
 def valid_pose(pose):
-    """x and y must be real numbers (not NaN or infinity) and the heading one of N, E, S, W."""
+    """x and y must be real numbers and the heading one of N, E, S, W."""
     pose = as_dict(pose)
-    numbers = [pose.get("x"), pose.get("y")]
-    return pose.get("heading") in DIRECTIONS and all(type(n) in (int, float) and math.isfinite(n) for n in numbers)
+    return pose.get("heading") in DIRECTIONS and is_number(pose.get("x")) and is_number(pose.get("y"))
+
+
+def detection_problem(d):
+    """-> why a detection must be ignored, or None if it can be used."""
+    if not isinstance(d.get("label"), str) or not d["label"]:
+        return "label is missing or invalid"
+    if not is_number(d.get("bearing_deg")):
+        return "bearing_deg is missing or invalid"
+    if not is_number(d.get("distance_m")) or d["distance_m"] < 0:
+        return "distance_m is missing or invalid"
+    if not is_number(d.get("confidence")) or not 0 <= d["confidence"] <= 1:
+        return "confidence is missing or invalid"
+    if d["confidence"] < MIN_CONFIDENCE and d.get("partially_visible") is not True:
+        return "low confidence"
+    return None
+
+
+def same_kind(label_a, label_b):
+    """Equal labels, or a cup and a mug, because noisy vision confuses those two."""
+    return label_a == label_b or {label_a, label_b} == {"cup", "mug"}
 
 
 class WorldModel:
-    def __init__(self):
+    def __init__(self, use_colour=True):
+        self.use_colour = use_colour  # False ignores colour in every matching decision (for the ablation)
         self.snapshots = {}  # step -> copy of get_map(), handy for before/after demos
         self.rooms = {}      # room id -> visited room; its exits point to door ids
         self.doors = {}      # door id -> one record shared by the rooms on both sides
+        self.objects = {}    # object id -> one record per real object, as far as we can tell
         self.current_room = None
         self.last_step = None
         self.ignored = []    # every frame, or part of a frame, that we refused, and why
@@ -62,7 +91,8 @@ class WorldModel:
         self._see_room(room, exits, step)
         if all_readable:
             self.rooms[room]["exits_complete"] = True  # one clean list is enough to know every exit
-        if valid_pose(observation.get("pose")):
+        pose_ok = valid_pose(observation.get("pose"))
+        if pose_ok:
             self._average_pose(self.rooms[room], observation["pose"])
         else:
             self._ignore(step, room, "pose is missing or invalid")
@@ -85,6 +115,10 @@ class WorldModel:
             else:
                 self._ignore(step, room, f"invalid glimpse through exit {direction!r}")
 
+        # 4. Update the objects. Without a pose we cannot place them. Without detections we learn nothing.
+        if pose_ok and "detections" in observation:
+            self._see_objects(observation["detections"], observation["pose"], step, room)
+
         self.current_room = room
         self.last_step = step
 
@@ -101,7 +135,8 @@ class WorldModel:
                                                  "source": door["history"][0]["step"], "glimpses": door["glimpses"]}
         # Return a copy so that callers cannot change our beliefs.
         return copy.deepcopy({"step": self.last_step, "current_room": self.current_room, "rooms": self.rooms,
-                              "doors": self.doors, "inferred_rooms": inferred, "ignored": self.ignored})
+                              "doors": self.doors, "objects": self.objects, "inferred_rooms": inferred,
+                              "ignored": self.ignored})
 
     # ---------------------------------------------------------- bad input
     def _ignore(self, step, room, reason):
@@ -229,9 +264,166 @@ class WorldModel:
                     queue.append(nxt)
         return routes
 
+    # ---------------------------------------------------------- objects
+    def _see_objects(self, raw_detections, pose, step, room):
+        detections = self._join_duplicates(self._read_detections(raw_detections, pose, step, room))
+        matches = self._match(detections, room)
+        # Any older object not seen in this frame could be the same thing as an unmatched detection.
+        unseen = [obj for obj in self.objects.values() if obj["id"] not in matches.values()]
+        for i, d in enumerate(detections):
+            if i not in matches:
+                matches[i] = self._new_object(d, unseen, room)
+
+        # Relations point to det_ids, so translate them once every detection has an object id.
+        object_ids = {det_id: matches[i] for i, d in enumerate(detections) for det_id in d["det_ids"]}
+        for i, d in enumerate(detections):
+            relations = self._translate_relations(d["relations"], matches[i], object_ids, step, room)
+            self._add_sighting(self.objects[matches[i]], d, relations, step)
+
+    def _read_detections(self, raw_detections, pose, step, room):
+        """-> usable detections, placed in the house frame. Bad ones are ignored and recorded."""
+        if not isinstance(raw_detections, list):
+            self._ignore(step, room, "detections is not a list")
+            return []
+        detections = []
+        for d in map(as_dict, raw_detections):
+            problem = detection_problem(d)
+            if problem:
+                self._ignore(step, room, f"detection {d.get('det_id')!r} ({d.get('label')!r}): {problem}")
+                continue
+            detections.append({
+                "det_ids": [d["det_id"]] if isinstance(d.get("det_id"), str) else [],
+                "label": d["label"], "confidence": d["confidence"],
+                "xy": to_world_xy(pose, d["bearing_deg"], d["distance_m"]),
+                "partially_visible": d.get("partially_visible") is True,
+                "attributes": dict(as_dict(d.get("attributes"))),
+                "relations": d["relations"] if isinstance(d.get("relations"), list) else []})
+        return detections
+
+    def _colours_clash(self, a, b):
+        """True only if both colours are known and different."""
+        a, b = a["attributes"].get("color"), b["attributes"].get("color")
+        return self.use_colour and a is not None and b is not None and a != b
+
+    def _join_duplicates(self, detections):
+        """Same label, no colour conflict and very close together in one frame: one object, seen twice."""
+        # Known colours first, then the most confident, so the order in the frame does not matter.
+        detections = sorted(detections, key=lambda d: (self.use_colour and d["attributes"].get("color") is None,
+                                                       -d["confidence"]))
+        joined = []
+        for d in detections:
+            twins = [j for j in joined if j["label"] == d["label"] and not self._colours_clash(j, d)
+                     and math.dist(j["xy"], d["xy"]) < DUPLICATE_LIMIT_M]
+            if not twins:
+                joined.append(d)
+                continue
+            twin = min(twins, key=lambda j: math.dist(j["xy"], d["xy"]))
+            twin["det_ids"] = twin["det_ids"] + d["det_ids"]
+            twin["relations"] = twin["relations"] + d["relations"]
+            twin["attributes"] = {**d["attributes"], **twin["attributes"]}
+            twin["confidence"] = max(twin["confidence"], d["confidence"])
+            twin["partially_visible"] = twin["partially_visible"] and d["partially_visible"]
+        return joined
+
+    def _match(self, detections, room):
+        """Greedy matching -> {detection index: object id}."""
+        # List every allowed pair of a detection and a known object in this room.
+        pairs = []
+        for i, d in enumerate(detections):
+            for obj in self.objects.values():
+                if (obj["location"] != room or not same_kind(d["label"], obj["label"])
+                        or self._colours_clash(d, obj["state"])):
+                    continue
+                distance = math.dist(d["xy"], obj["xy"])
+                if distance <= MATCH_LIMIT_M:
+                    # False sorts before True, so exact labels come before cup-mug pairs.
+                    pairs.append((d["label"] != obj["label"], distance, i, obj["id"]))
+        # Accept the closest pair first. Each detection and each object is used at most once.
+        matches = {}
+        for _, _, i, object_id in sorted(pairs):
+            if i not in matches and object_id not in matches.values():
+                matches[i] = object_id
+        return matches
+
+    def _new_object(self, d, unseen, room):
+        """Create an object for an unmatched detection. Its first sighting is added afterwards."""
+        number = 1
+        while f"{d['label']}_{number}" in self.objects:
+            number += 1
+        object_id = f"{d['label']}_{number}"
+        # It may be an object we already know, seen in a new place. Link them, but do not merge.
+        maybe = [o["id"] for o in unseen
+                 if same_kind(d["label"], o["label"]) and not self._colours_clash(d, o["state"])]
+        self.objects[object_id] = {
+            "id": object_id, "label": d["label"], "location": room, "xy": None, "xy_count": 0,
+            "state": {"attributes": {}, "partially_visible": False}, "relations": [], "relations_source": None,
+            "maybe_same_as": maybe, "history": []}
+        return object_id
+
+    def _translate_relations(self, relations, own_id, object_ids, step, room):
+        """-> [(type, object id)] instead of the frame's det_ids."""
+        translated = []
+        for r in map(as_dict, relations):
+            target = r.get("target")
+            other = object_ids.get(target) if isinstance(target, str) else None
+            if other is None or not isinstance(r.get("type"), str):
+                self._ignore(step, room, f"relation of {own_id} has no usable target or type: {r!r}")
+            elif other != own_id and (r["type"], other) not in translated:
+                translated.append((r["type"], other))
+        return translated
+
+    def _add_sighting(self, obj, d, relations, step):
+        """Update the current belief and keep this sighting, exactly as it was, in the history."""
+        n = obj["xy_count"]  # how many sightings are in the average, so a later move can restart it
+        old_x, old_y = obj["xy"] or (0.0, 0.0)
+        x, y = d["xy"]
+        obj["xy"] = [(old_x * n + x) / (n + 1), (old_y * n + y) / (n + 1)]
+        obj["xy_count"] = n + 1
+        # A half-hidden object shows no colour or relations. That is no evidence against the old ones.
+        obj["state"]["attributes"].update(d["attributes"])
+        obj["state"]["partially_visible"] = d["partially_visible"]
+        if not d["partially_visible"]:
+            obj.update(relations=relations, relations_source=step)
+        obj.update(last_seen_step=step, status="known", source=step, confidence=d["confidence"])
+        obj["history"].append({"step": step, "event": "seen", "location": obj["location"], "xy": [x, y],
+                               "label": d["label"], "confidence": d["confidence"], "attributes": d["attributes"],
+                               "partially_visible": d["partially_visible"], "relations": relations})
+
+    def _find_objects(self, name, attributes=None):
+        """name is an object id or a label. attributes, such as {"color": "red"}, must all match."""
+        if name in self.objects:
+            return [self.objects[name]]
+        found = [o for o in self.objects.values() if same_kind(o["label"], name)
+                 and all(o["state"]["attributes"].get(k) == v for k, v in (attributes or {}).items())]
+        # Exact labels win. If there are none, a cup also answers to "mug", because vision confuses them.
+        return [o for o in found if o["label"] == name] or found
+
     # ---------------------------------------------------------- reasoning queries
     def relation_between(self, obj_a, obj_b):
-        raise NotImplementedError
+        """obj_a and obj_b are object ids or labels -> one entry per pair of objects they can mean."""
+        pairs = {}
+        for a in self._find_objects(obj_a):
+            for b in self._find_objects(obj_b):
+                key = frozenset((a["id"], b["id"]))
+                if a is not b and key not in pairs:  # skip an object with itself, and (b, a) after (a, b)
+                    pairs[key] = {"objects": [a["id"], b["id"]], "same_room": a["location"] == b["location"],
+                                  "last_seen_steps": [a["last_seen_step"], b["last_seen_step"]],
+                                  "relations": self._relations_from(a, b) + self._relations_from(b, a)}
+        return {"pairs": list(pairs.values())}
+
+    def _relations_from(self, a, b):
+        """What a's last clear sighting says about b, and whether a later sighting of b disagrees."""
+        found = []
+        for kind, target in a["relations"]:
+            if target != b["id"]:
+                continue
+            relation = {"from": a["id"], "type": kind, "to": target, "source": a["relations_source"], "status": "known"}
+            # next_to works both ways, so b should report it too. "on" does not: a table never reports the cup.
+            newer = b["relations_source"] is not None and b["relations_source"] > a["relations_source"]
+            if kind == "next_to" and newer and ("next_to", a["id"]) not in b["relations"]:
+                relation.update(status="contradicted", contradicted_by=b["relations_source"])
+            found.append(relation)
+        return found
 
     def connection_between(self, room_a, room_b):
         """-> the doorway joining two rooms directly, and whether the robot can walk through it now.
@@ -274,8 +466,13 @@ class WorldModel:
         return found
 
     def last_seen(self, label, **attributes):
-        """-> where an object was last observed, when, and with what confidence"""
-        raise NotImplementedError
+        """-> where an object was last observed, when, and with what confidence. None if never seen."""
+        found = self._find_objects(label, attributes)
+        if not found:
+            return None
+        obj = max(found, key=lambda o: (o["last_seen_step"], o["confidence"]))
+        keys = ("id", "label", "location", "xy", "last_seen_step", "confidence", "status", "source", "maybe_same_as")
+        return copy.deepcopy({k: obj[k] for k in keys})
 
     def promising_unexplored(self):
         """Unexplored places worth a visit, each with a reason (curiosity hook)."""

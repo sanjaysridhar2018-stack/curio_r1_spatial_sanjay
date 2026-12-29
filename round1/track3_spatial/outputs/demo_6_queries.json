@@ -1,7 +1,44 @@
 {
   "demo": "6_queries",
   "input": "end of sequence",
-  "output": null,
-  "status": "not_implemented",
+  "output": {
+    "reachable_from_R0": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5"
+    ],
+    "route_R0_to_R4": {
+      "rooms": [
+        "R0",
+        "R1",
+        "R2",
+        "R4"
+      ],
+      "directions": [
+        "N",
+        "E",
+        "N"
+      ]
+    },
+    "red_cup_last_seen": {
+      "id": "cup_2",
+      "label": "cup",
+      "location": "R3",
+      "xy": [
+        -3.930680250256361,
+        4.865055569961227
+      ],
+      "last_seen_step": 19,
+      "confidence": 0.97,
+      "status": "known",
+      "source": 19,
+      "maybe_same_as": [
+        "cup_1"
+      ]
+    }
+  },
+  "status": "ok",
   "note": ""
 }

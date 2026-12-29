@@ -419,6 +419,672 @@
           ]
         }
       },
+      "objects": {
+        "mat_1": {
+          "id": "mat_1",
+          "label": "mat",
+          "location": "R0",
+          "xy": [
+            -0.07999999999999997,
+            0.63
+          ],
+          "xy_count": 2,
+          "state": {
+            "attributes": {},
+            "partially_visible": false
+          },
+          "relations": [],
+          "relations_source": 1,
+          "maybe_same_as": [],
+          "history": [
+            {
+              "step": 0,
+              "event": "seen",
+              "location": "R0",
+              "xy": [
+                0.010000000000000037,
+                0.79
+              ],
+              "label": "mat",
+              "confidence": 0.86,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": []
+            },
+            {
+              "step": 1,
+              "event": "seen",
+              "location": "R0",
+              "xy": [
+                -0.16999999999999998,
+                0.47
+              ],
+              "label": "mat",
+              "confidence": 0.81,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": []
+            }
+          ],
+          "last_seen_step": 1,
+          "status": "known",
+          "source": 1,
+          "confidence": 0.81
+        },
+        "plant_1": {
+          "id": "plant_1",
+          "label": "plant",
+          "location": "R1",
+          "xy": [
+            1.0814527452600924,
+            4.641490178379422
+          ],
+          "xy_count": 3,
+          "state": {
+            "attributes": {
+              "color": "green"
+            },
+            "partially_visible": false
+          },
+          "relations": [],
+          "relations_source": 10,
+          "maybe_same_as": [],
+          "history": [
+            {
+              "step": 2,
+              "event": "seen",
+              "location": "R1",
+              "xy": [
+                1.2814527452600923,
+                4.5214901783794215
+              ],
+              "label": "plant",
+              "confidence": 0.84,
+              "attributes": {
+                "color": "green"
+              },
+              "partially_visible": false,
+              "relations": []
+            },
+            {
+              "step": 3,
+              "event": "seen",
+              "location": "R1",
+              "xy": [
+                1.0514527452600924,
+                4.991490178379422
+              ],
+              "label": "plant",
+              "confidence": 0.88,
+              "attributes": {
+                "color": "green"
+              },
+              "partially_visible": false,
+              "relations": []
+            },
+            {
+              "step": 10,
+              "event": "seen",
+              "location": "R1",
+              "xy": [
+                0.9114527452600926,
+                4.411490178379422
+              ],
+              "label": "plant",
+              "confidence": 0.89,
+              "attributes": {
+                "color": "green"
+              },
+              "partially_visible": false,
+              "relations": []
+            }
+          ],
+          "last_seen_step": 10,
+          "status": "known",
+          "source": 10,
+          "confidence": 0.89
+        },
+        "coffee_table_1": {
+          "id": "coffee_table_1",
+          "label": "coffee_table",
+          "location": "R2",
+          "xy": [
+            4.105,
+            4.16
+          ],
+          "xy_count": 2,
+          "state": {
+            "attributes": {},
+            "partially_visible": false
+          },
+          "relations": [],
+          "relations_source": 5,
+          "maybe_same_as": [],
+          "history": [
+            {
+              "step": 4,
+              "event": "seen",
+              "location": "R2",
+              "xy": [
+                4.09,
+                4.15
+              ],
+              "label": "coffee_table",
+              "confidence": 0.91,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": []
+            },
+            {
+              "step": 5,
+              "event": "seen",
+              "location": "R2",
+              "xy": [
+                4.12,
+                4.17
+              ],
+              "label": "coffee_table",
+              "confidence": 0.93,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": []
+            }
+          ],
+          "last_seen_step": 5,
+          "status": "known",
+          "source": 5,
+          "confidence": 0.93
+        },
+        "sofa_1": {
+          "id": "sofa_1",
+          "label": "sofa",
+          "location": "R2",
+          "xy": [
+            4.604583919457745,
+            5.0601732822468755
+          ],
+          "xy_count": 2,
+          "state": {
+            "attributes": {},
+            "partially_visible": false
+          },
+          "relations": [],
+          "relations_source": 5,
+          "maybe_same_as": [],
+          "history": [
+            {
+              "step": 4,
+              "event": "seen",
+              "location": "R2",
+              "xy": [
+                4.589583919457745,
+                5.050173282246876
+              ],
+              "label": "sofa",
+              "confidence": 0.91,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": []
+            },
+            {
+              "step": 5,
+              "event": "seen",
+              "location": "R2",
+              "xy": [
+                4.619583919457745,
+                5.070173282246875
+              ],
+              "label": "sofa",
+              "confidence": 0.81,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": []
+            }
+          ],
+          "last_seen_step": 5,
+          "status": "known",
+          "source": 5,
+          "confidence": 0.81
+        },
+        "remote_1": {
+          "id": "remote_1",
+          "label": "remote",
+          "location": "R2",
+          "xy": [
+            4.206007691823073,
+            4.16364032372624
+          ],
+          "xy_count": 2,
+          "state": {
+            "attributes": {},
+            "partially_visible": false
+          },
+          "relations": [
+            [
+              "on",
+              "coffee_table_1"
+            ]
+          ],
+          "relations_source": 5,
+          "maybe_same_as": [],
+          "history": [
+            {
+              "step": 4,
+              "event": "seen",
+              "location": "R2",
+              "xy": [
+                4.1910076918230725,
+                4.153640323726239
+              ],
+              "label": "remote",
+              "confidence": 0.83,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": [
+                [
+                  "on",
+                  "coffee_table_1"
+                ]
+              ]
+            },
+            {
+              "step": 5,
+              "event": "seen",
+              "location": "R2",
+              "xy": [
+                4.221007691823073,
+                4.173640323726239
+              ],
+              "label": "remote",
+              "confidence": 0.91,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": [
+                [
+                  "on",
+                  "coffee_table_1"
+                ]
+              ]
+            }
+          ],
+          "last_seen_step": 5,
+          "status": "known",
+          "source": 5,
+          "confidence": 0.91
+        },
+        "saucer_1": {
+          "id": "saucer_1",
+          "label": "saucer",
+          "location": "R4",
+          "xy": [
+            4.1733759543917275,
+            8.545642495546318
+          ],
+          "xy_count": 2,
+          "state": {
+            "attributes": {
+              "color": "white"
+            },
+            "partially_visible": false
+          },
+          "relations": [
+            [
+              "on",
+              "dining_table_1"
+            ],
+            [
+              "next_to",
+              "cup_1"
+            ]
+          ],
+          "relations_source": 7,
+          "maybe_same_as": [],
+          "history": [
+            {
+              "step": 6,
+              "event": "seen",
+              "location": "R4",
+              "xy": [
+                4.208375954391728,
+                8.595642495546317
+              ],
+              "label": "saucer",
+              "confidence": 0.95,
+              "attributes": {
+                "color": "white"
+              },
+              "partially_visible": false,
+              "relations": [
+                [
+                  "on",
+                  "dining_table_1"
+                ],
+                [
+                  "next_to",
+                  "cup_1"
+                ]
+              ]
+            },
+            {
+              "step": 7,
+              "event": "seen",
+              "location": "R4",
+              "xy": [
+                4.138375954391727,
+                8.495642495546317
+              ],
+              "label": "saucer",
+              "confidence": 0.87,
+              "attributes": {
+                "color": "white"
+              },
+              "partially_visible": false,
+              "relations": [
+                [
+                  "on",
+                  "dining_table_1"
+                ],
+                [
+                  "next_to",
+                  "cup_1"
+                ]
+              ]
+            }
+          ],
+          "last_seen_step": 7,
+          "status": "known",
+          "source": 7,
+          "confidence": 0.87
+        },
+        "cup_1": {
+          "id": "cup_1",
+          "label": "cup",
+          "location": "R4",
+          "xy": [
+            3.7766240456082727,
+            8.545642495546318
+          ],
+          "xy_count": 2,
+          "state": {
+            "attributes": {
+              "color": "red"
+            },
+            "partially_visible": false
+          },
+          "relations": [
+            [
+              "on",
+              "dining_table_1"
+            ],
+            [
+              "next_to",
+              "saucer_1"
+            ]
+          ],
+          "relations_source": 7,
+          "maybe_same_as": [],
+          "history": [
+            {
+              "step": 6,
+              "event": "seen",
+              "location": "R4",
+              "xy": [
+                3.8116240456082724,
+                8.595642495546317
+              ],
+              "label": "cup",
+              "confidence": 0.81,
+              "attributes": {
+                "color": "red"
+              },
+              "partially_visible": false,
+              "relations": [
+                [
+                  "on",
+                  "dining_table_1"
+                ],
+                [
+                  "next_to",
+                  "saucer_1"
+                ]
+              ]
+            },
+            {
+              "step": 7,
+              "event": "seen",
+              "location": "R4",
+              "xy": [
+                3.7416240456082726,
+                8.495642495546317
+              ],
+              "label": "cup",
+              "confidence": 0.96,
+              "attributes": {
+                "color": "red"
+              },
+              "partially_visible": false,
+              "relations": [
+                [
+                  "on",
+                  "dining_table_1"
+                ],
+                [
+                  "next_to",
+                  "saucer_1"
+                ]
+              ]
+            }
+          ],
+          "last_seen_step": 7,
+          "status": "known",
+          "source": 7,
+          "confidence": 0.96
+        },
+        "dining_table_1": {
+          "id": "dining_table_1",
+          "label": "dining_table",
+          "location": "R4",
+          "xy": [
+            3.9749999999999996,
+            8.55
+          ],
+          "xy_count": 2,
+          "state": {
+            "attributes": {},
+            "partially_visible": false
+          },
+          "relations": [],
+          "relations_source": 7,
+          "maybe_same_as": [],
+          "history": [
+            {
+              "step": 6,
+              "event": "seen",
+              "location": "R4",
+              "xy": [
+                4.01,
+                8.6
+              ],
+              "label": "dining_table",
+              "confidence": 0.88,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": []
+            },
+            {
+              "step": 7,
+              "event": "seen",
+              "location": "R4",
+              "xy": [
+                3.94,
+                8.5
+              ],
+              "label": "dining_table",
+              "confidence": 0.94,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": []
+            }
+          ],
+          "last_seen_step": 7,
+          "status": "known",
+          "source": 7,
+          "confidence": 0.94
+        },
+        "chair_1": {
+          "id": "chair_1",
+          "label": "chair",
+          "location": "R4",
+          "xy": [
+            3.9749999999999996,
+            7.75
+          ],
+          "xy_count": 2,
+          "state": {
+            "attributes": {},
+            "partially_visible": false
+          },
+          "relations": [],
+          "relations_source": 7,
+          "maybe_same_as": [],
+          "history": [
+            {
+              "step": 6,
+              "event": "seen",
+              "location": "R4",
+              "xy": [
+                4.01,
+                7.8
+              ],
+              "label": "chair",
+              "confidence": 0.85,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": []
+            },
+            {
+              "step": 7,
+              "event": "seen",
+              "location": "R4",
+              "xy": [
+                3.94,
+                7.7
+              ],
+              "label": "chair",
+              "confidence": 0.92,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": []
+            }
+          ],
+          "last_seen_step": 7,
+          "status": "known",
+          "source": 7,
+          "confidence": 0.92
+        },
+        "bed_1": {
+          "id": "bed_1",
+          "label": "bed",
+          "location": "R5",
+          "xy": [
+            -0.12999999999999995,
+            9.1
+          ],
+          "xy_count": 2,
+          "state": {
+            "attributes": {},
+            "partially_visible": false
+          },
+          "relations": [],
+          "relations_source": 9,
+          "maybe_same_as": [],
+          "history": [
+            {
+              "step": 8,
+              "event": "seen",
+              "location": "R5",
+              "xy": [
+                -0.32999999999999996,
+                9.12
+              ],
+              "label": "bed",
+              "confidence": 0.95,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": []
+            },
+            {
+              "step": 9,
+              "event": "seen",
+              "location": "R5",
+              "xy": [
+                0.07000000000000006,
+                9.08
+              ],
+              "label": "bed",
+              "confidence": 0.96,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": []
+            }
+          ],
+          "last_seen_step": 9,
+          "status": "known",
+          "source": 9,
+          "confidence": 0.96
+        },
+        "lamp_1": {
+          "id": "lamp_1",
+          "label": "lamp",
+          "location": "R5",
+          "xy": [
+            -1.3320815280171305,
+            9.30208152801713
+          ],
+          "xy_count": 2,
+          "state": {
+            "attributes": {},
+            "partially_visible": false
+          },
+          "relations": [],
+          "relations_source": 9,
+          "maybe_same_as": [],
+          "history": [
+            {
+              "step": 8,
+              "event": "seen",
+              "location": "R5",
+              "xy": [
+                -1.5320815280171307,
+                9.32208152801713
+              ],
+              "label": "lamp",
+              "confidence": 0.82,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": []
+            },
+            {
+              "step": 9,
+              "event": "seen",
+              "location": "R5",
+              "xy": [
+                -1.1320815280171306,
+                9.28208152801713
+              ],
+              "label": "lamp",
+              "confidence": 0.87,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": []
+            }
+          ],
+          "last_seen_step": 9,
+          "status": "known",
+          "source": 9,
+          "confidence": 0.87
+        }
+      },
       "inferred_rooms": {
         "beyond R1:W": {
           "status": "inferred",
@@ -897,6 +1563,793 @@
               "direction": "W"
             }
           ]
+        }
+      },
+      "objects": {
+        "mat_1": {
+          "id": "mat_1",
+          "label": "mat",
+          "location": "R0",
+          "xy": [
+            -0.07999999999999997,
+            0.63
+          ],
+          "xy_count": 2,
+          "state": {
+            "attributes": {},
+            "partially_visible": false
+          },
+          "relations": [],
+          "relations_source": 1,
+          "maybe_same_as": [],
+          "history": [
+            {
+              "step": 0,
+              "event": "seen",
+              "location": "R0",
+              "xy": [
+                0.010000000000000037,
+                0.79
+              ],
+              "label": "mat",
+              "confidence": 0.86,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": []
+            },
+            {
+              "step": 1,
+              "event": "seen",
+              "location": "R0",
+              "xy": [
+                -0.16999999999999998,
+                0.47
+              ],
+              "label": "mat",
+              "confidence": 0.81,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": []
+            }
+          ],
+          "last_seen_step": 1,
+          "status": "known",
+          "source": 1,
+          "confidence": 0.81
+        },
+        "plant_1": {
+          "id": "plant_1",
+          "label": "plant",
+          "location": "R1",
+          "xy": [
+            1.0814527452600924,
+            4.641490178379422
+          ],
+          "xy_count": 3,
+          "state": {
+            "attributes": {
+              "color": "green"
+            },
+            "partially_visible": false
+          },
+          "relations": [],
+          "relations_source": 10,
+          "maybe_same_as": [],
+          "history": [
+            {
+              "step": 2,
+              "event": "seen",
+              "location": "R1",
+              "xy": [
+                1.2814527452600923,
+                4.5214901783794215
+              ],
+              "label": "plant",
+              "confidence": 0.84,
+              "attributes": {
+                "color": "green"
+              },
+              "partially_visible": false,
+              "relations": []
+            },
+            {
+              "step": 3,
+              "event": "seen",
+              "location": "R1",
+              "xy": [
+                1.0514527452600924,
+                4.991490178379422
+              ],
+              "label": "plant",
+              "confidence": 0.88,
+              "attributes": {
+                "color": "green"
+              },
+              "partially_visible": false,
+              "relations": []
+            },
+            {
+              "step": 10,
+              "event": "seen",
+              "location": "R1",
+              "xy": [
+                0.9114527452600926,
+                4.411490178379422
+              ],
+              "label": "plant",
+              "confidence": 0.89,
+              "attributes": {
+                "color": "green"
+              },
+              "partially_visible": false,
+              "relations": []
+            }
+          ],
+          "last_seen_step": 10,
+          "status": "known",
+          "source": 10,
+          "confidence": 0.89
+        },
+        "coffee_table_1": {
+          "id": "coffee_table_1",
+          "label": "coffee_table",
+          "location": "R2",
+          "xy": [
+            4.105,
+            4.16
+          ],
+          "xy_count": 2,
+          "state": {
+            "attributes": {},
+            "partially_visible": false
+          },
+          "relations": [],
+          "relations_source": 5,
+          "maybe_same_as": [],
+          "history": [
+            {
+              "step": 4,
+              "event": "seen",
+              "location": "R2",
+              "xy": [
+                4.09,
+                4.15
+              ],
+              "label": "coffee_table",
+              "confidence": 0.91,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": []
+            },
+            {
+              "step": 5,
+              "event": "seen",
+              "location": "R2",
+              "xy": [
+                4.12,
+                4.17
+              ],
+              "label": "coffee_table",
+              "confidence": 0.93,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": []
+            }
+          ],
+          "last_seen_step": 5,
+          "status": "known",
+          "source": 5,
+          "confidence": 0.93
+        },
+        "sofa_1": {
+          "id": "sofa_1",
+          "label": "sofa",
+          "location": "R2",
+          "xy": [
+            4.604583919457745,
+            5.0601732822468755
+          ],
+          "xy_count": 2,
+          "state": {
+            "attributes": {},
+            "partially_visible": false
+          },
+          "relations": [],
+          "relations_source": 5,
+          "maybe_same_as": [],
+          "history": [
+            {
+              "step": 4,
+              "event": "seen",
+              "location": "R2",
+              "xy": [
+                4.589583919457745,
+                5.050173282246876
+              ],
+              "label": "sofa",
+              "confidence": 0.91,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": []
+            },
+            {
+              "step": 5,
+              "event": "seen",
+              "location": "R2",
+              "xy": [
+                4.619583919457745,
+                5.070173282246875
+              ],
+              "label": "sofa",
+              "confidence": 0.81,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": []
+            }
+          ],
+          "last_seen_step": 5,
+          "status": "known",
+          "source": 5,
+          "confidence": 0.81
+        },
+        "remote_1": {
+          "id": "remote_1",
+          "label": "remote",
+          "location": "R2",
+          "xy": [
+            4.206007691823073,
+            4.16364032372624
+          ],
+          "xy_count": 2,
+          "state": {
+            "attributes": {},
+            "partially_visible": false
+          },
+          "relations": [
+            [
+              "on",
+              "coffee_table_1"
+            ]
+          ],
+          "relations_source": 5,
+          "maybe_same_as": [],
+          "history": [
+            {
+              "step": 4,
+              "event": "seen",
+              "location": "R2",
+              "xy": [
+                4.1910076918230725,
+                4.153640323726239
+              ],
+              "label": "remote",
+              "confidence": 0.83,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": [
+                [
+                  "on",
+                  "coffee_table_1"
+                ]
+              ]
+            },
+            {
+              "step": 5,
+              "event": "seen",
+              "location": "R2",
+              "xy": [
+                4.221007691823073,
+                4.173640323726239
+              ],
+              "label": "remote",
+              "confidence": 0.91,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": [
+                [
+                  "on",
+                  "coffee_table_1"
+                ]
+              ]
+            }
+          ],
+          "last_seen_step": 5,
+          "status": "known",
+          "source": 5,
+          "confidence": 0.91
+        },
+        "saucer_1": {
+          "id": "saucer_1",
+          "label": "saucer",
+          "location": "R4",
+          "xy": [
+            4.1733759543917275,
+            8.545642495546318
+          ],
+          "xy_count": 2,
+          "state": {
+            "attributes": {
+              "color": "white"
+            },
+            "partially_visible": false
+          },
+          "relations": [
+            [
+              "on",
+              "dining_table_1"
+            ],
+            [
+              "next_to",
+              "cup_1"
+            ]
+          ],
+          "relations_source": 7,
+          "maybe_same_as": [],
+          "history": [
+            {
+              "step": 6,
+              "event": "seen",
+              "location": "R4",
+              "xy": [
+                4.208375954391728,
+                8.595642495546317
+              ],
+              "label": "saucer",
+              "confidence": 0.95,
+              "attributes": {
+                "color": "white"
+              },
+              "partially_visible": false,
+              "relations": [
+                [
+                  "on",
+                  "dining_table_1"
+                ],
+                [
+                  "next_to",
+                  "cup_1"
+                ]
+              ]
+            },
+            {
+              "step": 7,
+              "event": "seen",
+              "location": "R4",
+              "xy": [
+                4.138375954391727,
+                8.495642495546317
+              ],
+              "label": "saucer",
+              "confidence": 0.87,
+              "attributes": {
+                "color": "white"
+              },
+              "partially_visible": false,
+              "relations": [
+                [
+                  "on",
+                  "dining_table_1"
+                ],
+                [
+                  "next_to",
+                  "cup_1"
+                ]
+              ]
+            }
+          ],
+          "last_seen_step": 7,
+          "status": "known",
+          "source": 7,
+          "confidence": 0.87
+        },
+        "cup_1": {
+          "id": "cup_1",
+          "label": "cup",
+          "location": "R4",
+          "xy": [
+            3.7766240456082727,
+            8.545642495546318
+          ],
+          "xy_count": 2,
+          "state": {
+            "attributes": {
+              "color": "red"
+            },
+            "partially_visible": false
+          },
+          "relations": [
+            [
+              "on",
+              "dining_table_1"
+            ],
+            [
+              "next_to",
+              "saucer_1"
+            ]
+          ],
+          "relations_source": 7,
+          "maybe_same_as": [],
+          "history": [
+            {
+              "step": 6,
+              "event": "seen",
+              "location": "R4",
+              "xy": [
+                3.8116240456082724,
+                8.595642495546317
+              ],
+              "label": "cup",
+              "confidence": 0.81,
+              "attributes": {
+                "color": "red"
+              },
+              "partially_visible": false,
+              "relations": [
+                [
+                  "on",
+                  "dining_table_1"
+                ],
+                [
+                  "next_to",
+                  "saucer_1"
+                ]
+              ]
+            },
+            {
+              "step": 7,
+              "event": "seen",
+              "location": "R4",
+              "xy": [
+                3.7416240456082726,
+                8.495642495546317
+              ],
+              "label": "cup",
+              "confidence": 0.96,
+              "attributes": {
+                "color": "red"
+              },
+              "partially_visible": false,
+              "relations": [
+                [
+                  "on",
+                  "dining_table_1"
+                ],
+                [
+                  "next_to",
+                  "saucer_1"
+                ]
+              ]
+            }
+          ],
+          "last_seen_step": 7,
+          "status": "known",
+          "source": 7,
+          "confidence": 0.96
+        },
+        "dining_table_1": {
+          "id": "dining_table_1",
+          "label": "dining_table",
+          "location": "R4",
+          "xy": [
+            3.9749999999999996,
+            8.55
+          ],
+          "xy_count": 2,
+          "state": {
+            "attributes": {},
+            "partially_visible": false
+          },
+          "relations": [],
+          "relations_source": 7,
+          "maybe_same_as": [],
+          "history": [
+            {
+              "step": 6,
+              "event": "seen",
+              "location": "R4",
+              "xy": [
+                4.01,
+                8.6
+              ],
+              "label": "dining_table",
+              "confidence": 0.88,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": []
+            },
+            {
+              "step": 7,
+              "event": "seen",
+              "location": "R4",
+              "xy": [
+                3.94,
+                8.5
+              ],
+              "label": "dining_table",
+              "confidence": 0.94,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": []
+            }
+          ],
+          "last_seen_step": 7,
+          "status": "known",
+          "source": 7,
+          "confidence": 0.94
+        },
+        "chair_1": {
+          "id": "chair_1",
+          "label": "chair",
+          "location": "R4",
+          "xy": [
+            3.9749999999999996,
+            7.75
+          ],
+          "xy_count": 2,
+          "state": {
+            "attributes": {},
+            "partially_visible": false
+          },
+          "relations": [],
+          "relations_source": 7,
+          "maybe_same_as": [],
+          "history": [
+            {
+              "step": 6,
+              "event": "seen",
+              "location": "R4",
+              "xy": [
+                4.01,
+                7.8
+              ],
+              "label": "chair",
+              "confidence": 0.85,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": []
+            },
+            {
+              "step": 7,
+              "event": "seen",
+              "location": "R4",
+              "xy": [
+                3.94,
+                7.7
+              ],
+              "label": "chair",
+              "confidence": 0.92,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": []
+            }
+          ],
+          "last_seen_step": 7,
+          "status": "known",
+          "source": 7,
+          "confidence": 0.92
+        },
+        "bed_1": {
+          "id": "bed_1",
+          "label": "bed",
+          "location": "R5",
+          "xy": [
+            -0.12999999999999995,
+            9.1
+          ],
+          "xy_count": 2,
+          "state": {
+            "attributes": {},
+            "partially_visible": false
+          },
+          "relations": [],
+          "relations_source": 9,
+          "maybe_same_as": [],
+          "history": [
+            {
+              "step": 8,
+              "event": "seen",
+              "location": "R5",
+              "xy": [
+                -0.32999999999999996,
+                9.12
+              ],
+              "label": "bed",
+              "confidence": 0.95,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": []
+            },
+            {
+              "step": 9,
+              "event": "seen",
+              "location": "R5",
+              "xy": [
+                0.07000000000000006,
+                9.08
+              ],
+              "label": "bed",
+              "confidence": 0.96,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": []
+            }
+          ],
+          "last_seen_step": 9,
+          "status": "known",
+          "source": 9,
+          "confidence": 0.96
+        },
+        "lamp_1": {
+          "id": "lamp_1",
+          "label": "lamp",
+          "location": "R5",
+          "xy": [
+            -1.3320815280171305,
+            9.30208152801713
+          ],
+          "xy_count": 2,
+          "state": {
+            "attributes": {},
+            "partially_visible": false
+          },
+          "relations": [],
+          "relations_source": 9,
+          "maybe_same_as": [],
+          "history": [
+            {
+              "step": 8,
+              "event": "seen",
+              "location": "R5",
+              "xy": [
+                -1.5320815280171307,
+                9.32208152801713
+              ],
+              "label": "lamp",
+              "confidence": 0.82,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": []
+            },
+            {
+              "step": 9,
+              "event": "seen",
+              "location": "R5",
+              "xy": [
+                -1.1320815280171306,
+                9.28208152801713
+              ],
+              "label": "lamp",
+              "confidence": 0.87,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": []
+            }
+          ],
+          "last_seen_step": 9,
+          "status": "known",
+          "source": 9,
+          "confidence": 0.87
+        },
+        "kettle_1": {
+          "id": "kettle_1",
+          "label": "kettle",
+          "location": "R3",
+          "xy": [
+            -3.708922737605747,
+            5.092764693031387
+          ],
+          "xy_count": 1,
+          "state": {
+            "attributes": {},
+            "partially_visible": false
+          },
+          "relations": [
+            [
+              "on",
+              "counter_1"
+            ]
+          ],
+          "relations_source": 11,
+          "maybe_same_as": [],
+          "history": [
+            {
+              "step": 11,
+              "event": "seen",
+              "location": "R3",
+              "xy": [
+                -3.708922737605747,
+                5.092764693031387
+              ],
+              "label": "kettle",
+              "confidence": 0.95,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": [
+                [
+                  "on",
+                  "counter_1"
+                ]
+              ]
+            }
+          ],
+          "last_seen_step": 11,
+          "status": "known",
+          "source": 11,
+          "confidence": 0.95
+        },
+        "counter_1": {
+          "id": "counter_1",
+          "label": "counter",
+          "location": "R3",
+          "xy": [
+            -3.708922737605747,
+            5.092764693031387
+          ],
+          "xy_count": 1,
+          "state": {
+            "attributes": {},
+            "partially_visible": false
+          },
+          "relations": [],
+          "relations_source": 11,
+          "maybe_same_as": [],
+          "history": [
+            {
+              "step": 11,
+              "event": "seen",
+              "location": "R3",
+              "xy": [
+                -3.708922737605747,
+                5.092764693031387
+              ],
+              "label": "counter",
+              "confidence": 0.9,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": []
+            }
+          ],
+          "last_seen_step": 11,
+          "status": "known",
+          "source": 11,
+          "confidence": 0.9
+        },
+        "fridge_1": {
+          "id": "fridge_1",
+          "label": "fridge",
+          "location": "R3",
+          "xy": [
+            -5.409355015102513,
+            5.090638068798079
+          ],
+          "xy_count": 1,
+          "state": {
+            "attributes": {},
+            "partially_visible": false
+          },
+          "relations": [],
+          "relations_source": 11,
+          "maybe_same_as": [],
+          "history": [
+            {
+              "step": 11,
+              "event": "seen",
+              "location": "R3",
+              "xy": [
+                -5.409355015102513,
+                5.090638068798079
+              ],
+              "label": "fridge",
+              "confidence": 0.9,
+              "attributes": {},
+              "partially_visible": false,
+              "relations": []
+            }
+          ],
+          "last_seen_step": 11,
+          "status": "known",
+          "source": 11,
+          "confidence": 0.9
         }
       },
       "inferred_rooms": {},
