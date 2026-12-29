@@ -13,7 +13,6 @@ plan, understand the ideas and check the code. The raw logs of both are in `agen
 | Claude chat (Claude Opus 5.6) | Checking each pushed milestone with separate tests, and explaining concepts (graphs, BFS, frames, Bayes filters, occupancy grids, ConceptGraphs) | No project files |
 | Claude chat (Claude Opus 5.6) | Writing the greedy vs optimal matching comparison | `tests/compare_matching.py` |
 | Claude chat (Claude Opus 5.6) | Drafting this page from what happened in the project | `AI_USE.md` |
-| TODO: name of the tool, or delete this row if you wrote the list yourself | List of edge cases to test | Used to choose tests |
 
 The Claude chat also built its own trial version of the world model from the kit, to test the design
 before I started. I was not given that code, and it is not in this repository.
@@ -27,7 +26,7 @@ I gave the agent one milestone at a time, and it had to stop after each one:
 3. Bad input, and several doorways between the same rooms
 4. Object identity and matching
 5. Missing sightings, moves and the remaining queries
-6. Map pictures, my own scenarios, numbers, ablation and failure cases <!-- TODO: keep only what you finished -->
+6. Map pictures, my own scenarios, numbers, ablation and failure cases
 7. Testing any missing edge cases(only important ones)
 
 The rules in `CLAUDE.md` stayed the same between milestones unless I changed them: never read
@@ -54,7 +53,7 @@ writing any object code, and the rules were corrected first.
 **4. Greedy matching was described as good enough (Claude chat).**
 The chat first told me that greedy matching rarely causes problems. I asked for a test. On the supplied
 data it matched the optimal method on all 51 detections, but with two identical plants 0.6 m apart it
-gave 18.1% wrong IDs, against 0% for optimal. I kept greedy and list this as a limitation. The numbers
+gave 19.8% wrong IDs, against 0% for optimal. I kept greedy and list this as a limitation. The numbers
 come from `tests/compare_matching.py`.
 
 **5. The cup's old relation disappeared (Claude Code).**
