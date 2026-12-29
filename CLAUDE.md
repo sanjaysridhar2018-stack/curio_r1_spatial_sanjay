@@ -75,7 +75,16 @@ Objects
   the position average.
 - Known limit: a move under 1.0 m is averaged as noise. This includes a red and a blue cup swapping
   places when they are less than 1.0 m apart: they keep their IDs, but their positions are averaged.
+- Moves also need exactly one unmatched detection with that label and colour. If there are two or
+  more, create new objects with maybe_same_as.
 - Never merge on label alone. If the evidence is unclear, create a new object with maybe_same_as.
+- Clearing doubt: if an object is seen again in its own room after the other object was first seen,
+  they are two different objects, so remove the maybe_same_as link.
+- Late join: if an object goes missing and exactly one newer object has maybe_same_as pointing to it,
+  with the same label and same known colour, and that newer object is not missing, join them. Keep the
+  older ID, both histories, and the newer room and position. Update relations that used the removed ID.
+- Label: an object's label is the most common label in its history; on a tie, keep the first. Its ID
+  never changes.
 - When use_colour=False, ignore colour in every matching decision.
 
 Bad input
