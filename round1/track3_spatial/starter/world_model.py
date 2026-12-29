@@ -11,6 +11,7 @@ import copy
 import math
 from collections import deque
 
+DIRECTIONS = ("N", "E", "S", "W")
 OPPOSITE = {"N": "S", "S": "N", "E": "W", "W": "E"}
 HEADING_DEG = {"N": 90.0, "E": 0.0, "S": -90.0, "W": 180.0}
 
@@ -21,6 +22,18 @@ def to_world_xy(pose, bearing_deg, distance_m):
     return pose["x"] + distance_m * math.cos(a), pose["y"] + distance_m * math.sin(a)
 
 
+def as_dict(value):
+    """Bad input can put anything in a field. Treat whatever is not a dict as an empty one."""
+    return value if isinstance(value, dict) else {}
+
+
+def valid_pose(pose):
+    """x and y must be real numbers (not NaN or infinity) and the heading one of N, E, S, W."""
+    pose = as_dict(pose)
+    numbers = [pose.get("x"), pose.get("y")]
+    return pose.get("heading") in DIRECTIONS and all(type(n) in (int, float) and math.isfinite(n) for n in numbers)
+
+
 class WorldModel:
     def __init__(self):
         self.snapshots = {}  # step -> copy of get_map(), handy for before/after demos
@@ -28,34 +41,49 @@ class WorldModel:
         self.doors = {}      # door id -> one record shared by the rooms on both sides
         self.current_room = None
         self.last_step = None
-        self.ignored = []    # old or duplicate observations we refused, and why
+        self.ignored = []    # every frame, or part of a frame, that we refused, and why
 
     # ---------------------------------------------------------- Round 2 API
     def update_world_model(self, observation):
+        # 1. Check the whole frame first, before changing anything.
+        observation = as_dict(observation)
         # Supplied data uses "t", the simulator uses "step".
-        step = observation["step"] if "step" in observation else observation["t"]
-        room = observation["location_id"]
-        # An old or repeated observation must not move the robot back or count evidence twice.
-        if self.last_step is not None and step <= self.last_step:
-            self.ignored.append({"step": step, "location": room, "last_step": self.last_step,
-                                 "reason": "duplicate step" if step == self.last_step else "older than the last step"})
+        step = observation.get("step", observation.get("t"))
+        room = observation.get("location_id")
+        problem = self._frame_problem(step, room)
+        if problem:
+            self._ignore(step, room, problem)
             return
+        exits, all_readable = self._read_exits(observation.get("exits"), step, room)
+
+        # 2. Update the room.
         # If a step was skipped we do not know which room the robot came from.
         previous = self.current_room if self.last_step is not None and step == self.last_step + 1 else None
+        self._see_room(room, exits, step)
+        if all_readable:
+            self.rooms[room]["exits_complete"] = True  # one clean list is enough to know every exit
+        if valid_pose(observation.get("pose")):
+            self._average_pose(self.rooms[room], observation["pose"])
+        else:
+            self._ignore(step, room, "pose is missing or invalid")
 
-        self._see_room(room, observation["exits"], step)
-        self._average_pose(self.rooms[room], observation["pose"])
-        action = observation.get("last_action") or {}
-        outcome = observation.get("last_outcome") or {}
-        # Only this action can change a doorway. RETURN may jump several rooms, so it is ignored.
+        # 3. Update the doorways.
+        action, outcome = as_dict(observation.get("last_action")), as_dict(observation.get("last_outcome"))
+        # Only this action can change a doorway. RETURN may jump several rooms, so it is left out.
         if action.get("action") == "MOVE_TO_ADJACENT_LOCATION":
-            if outcome.get("status") == "failed":
-                self._failed_move(room, action.get("direction"), outcome.get("reason"), step)
+            direction = action.get("direction")
+            if direction not in DIRECTIONS:
+                self._ignore(step, room, f"move has an invalid direction: {direction!r}")
+            elif outcome.get("status") == "failed":
+                self._failed_move(room, direction, outcome.get("reason"), step)
             elif outcome.get("status") == "success" and previous not in (None, room):
-                self._crossed(previous, action["direction"], room, step)
-        for direction, labels in outcome.get("glimpses", {}).items():
-            door = self._door(room, direction, step)
-            door["glimpses"].append({"step": step, "from": room, "labels": list(labels)})
+                self._crossed(previous, direction, room, step)
+        for direction, labels in as_dict(outcome.get("glimpses")).items():
+            if direction in DIRECTIONS and isinstance(labels, list):
+                door = self._door(room, direction, step)
+                door["glimpses"].append({"step": step, "from": room, "labels": list(labels)})
+            else:
+                self._ignore(step, room, f"invalid glimpse through exit {direction!r}")
 
         self.current_room = room
         self.last_step = step
@@ -75,23 +103,52 @@ class WorldModel:
         return copy.deepcopy({"step": self.last_step, "current_room": self.current_room, "rooms": self.rooms,
                               "doors": self.doors, "inferred_rooms": inferred, "ignored": self.ignored})
 
+    # ---------------------------------------------------------- bad input
+    def _ignore(self, step, room, reason):
+        self.ignored.append({"step": step, "location": room, "last_step": self.last_step, "reason": reason})
+
+    def _frame_problem(self, step, room):
+        """-> why the whole frame must be ignored, or None if it can be used."""
+        if type(step) is not int or step < 0:  # type(), because isinstance(True, int) is True
+            return "step is missing or invalid"
+        if not isinstance(room, str) or not room:
+            return "location_id is missing or invalid"
+        # An old or repeated observation must not move the robot back or count evidence twice.
+        if self.last_step is not None and step <= self.last_step:
+            return "duplicate step" if step == self.last_step else "older than the last step"
+        return None
+
+    def _read_exits(self, exits, step, room):
+        """-> (valid directions, whether every exit was readable).
+        Supplied data: "N". Simulator: {"direction": "N", "doorway": true}."""
+        if not isinstance(exits, list):
+            self._ignore(step, room, "exits is missing or not a list")
+            return [], False
+        directions, all_readable = [], True
+        for e in exits:
+            direction = e.get("direction") if isinstance(e, dict) else e
+            if direction not in DIRECTIONS:
+                self._ignore(step, room, f"invalid exit: {e!r}")
+                all_readable = False
+            elif not isinstance(e, dict) or e.get("doorway", True):
+                directions.append(direction)
+        return directions, all_readable
+
     # ---------------------------------------------------------- rooms and doorways
     def _see_room(self, room, exits, step):
         if room not in self.rooms:
-            self.rooms[room] = {"id": room, "status": "known", "first_seen_step": step, "xy": [0.0, 0.0],
-                                "pose_count": 0, "exits": {}, "history": []}
+            # xy stays None until the first valid pose.
+            self.rooms[room] = {"id": room, "status": "known", "first_seen_step": step, "xy": None,
+                                "pose_count": 0, "exits": {}, "exits_complete": False, "history": []}
         self.rooms[room]["last_seen_step"] = step
-        for e in exits:
-            # Supplied data: "N". Simulator: {"direction": "N", "doorway": true}.
-            if isinstance(e, str):
-                self._door(room, e, step)
-            elif e.get("doorway", True):
-                self._door(room, e["direction"], step)
+        for direction in exits:
+            self._door(room, direction, step)
 
     def _average_pose(self, room, pose):
         """Poses are noisy, so a room's position is the running average of every pose recorded in it."""
         n = room["pose_count"]
-        room["xy"] = [(room["xy"][0] * n + pose["x"]) / (n + 1), (room["xy"][1] * n + pose["y"]) / (n + 1)]
+        old_x, old_y = room["xy"] or (0.0, 0.0)
+        room["xy"] = [(old_x * n + pose["x"]) / (n + 1), (old_y * n + pose["y"]) / (n + 1)]
         room["pose_count"] = n + 1
 
     def _door(self, room, direction, step):
@@ -179,13 +236,18 @@ class WorldModel:
     def connection_between(self, room_a, room_b):
         """-> the doorway joining two rooms directly, and whether the robot can walk through it now.
         "connected" and "passable" are None when we cannot tell."""
-        for door in self.doors.values():
-            if room_a != room_b and room_a in door["sides"] and room_b in door["sides"]:
-                passable = {"open": True, "blocked": False, "unknown": None}[door["state"]]
-                return {"connected": True, "passable": passable, "door": copy.deepcopy(door)}
+        doors = [d for d in self.doors.values() if room_a != room_b and set(d["sides"]) == {room_a, room_b}]
+        if doors:
+            # Two rooms can share several doorways. One open doorway is enough, so prefer it.
+            best = min(doors, key=lambda d: ("open", "unknown", "blocked").index(d["state"]))
+            passable = {"open": True, "blocked": False, "unknown": None}[best["state"]]
+            return {"connected": True, "passable": passable, "door": copy.deepcopy(best),
+                    "all_doors": [d["id"] for d in doors]}
         # If we know where every exit of one room leads, a direct doorway is ruled out.
         for room in (room_a, room_b):
-            if room in self.rooms and all(len(self.doors[d]["sides"]) == 2 for d in self.rooms[room]["exits"].values()):
+            if room not in self.rooms or not self.rooms[room]["exits_complete"]:
+                continue
+            if all(len(self.doors[d]["sides"]) == 2 for d in self.rooms[room]["exits"].values()):
                 return {"connected": False, "passable": False, "status": "inferred",
                         "source": self.rooms[room]["last_seen_step"],
                         "reason": f"every exit of {room} leads to another room"}

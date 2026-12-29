@@ -165,6 +165,111 @@ def test_connection_says_whether_the_door_is_passable():
     assert answer(9, "R0", "R4") == (False, False)   # no direct doorway
 
 
+# ---------------------------------------------------------------- bad input rules in CLAUDE.md
+MISSING = object()
+
+
+def damaged(observation, field, value):
+    """A copy of an observation with one field removed or replaced."""
+    o = dict(observation)
+    if value is MISSING:
+        del o[field]
+    else:
+        o[field] = value
+    return o
+
+
+@pytest.mark.parametrize("field, value", [
+    ("t", MISSING), ("t", None), ("t", "3"), ("t", 3.5), ("t", True), ("t", -1),
+    ("location_id", MISSING), ("location_id", None), ("location_id", ""), ("location_id", 7)])
+def test_bad_step_or_location_ignores_the_whole_frame(field, value):
+    wm = replay(2)
+    before = wm.get_map()
+    wm.update_world_model(damaged(OBS[3], field, value))
+    after = wm.get_map()
+    assert len(after["ignored"]) == 1
+    assert after["ignored"][0]["reason"] == {"t": "step", "location_id": "location_id"}[field] + " is missing or invalid"
+    assert {k: v for k, v in after.items() if k != "ignored"} == {k: v for k, v in before.items() if k != "ignored"}
+
+
+def test_ignored_frame_leaves_a_gap_so_the_next_move_is_not_linked():
+    wm = replay(3)
+    wm.update_world_model(damaged(OBS[4], "location_id", MISSING))  # the robot moved to R2 here
+    wm.update_world_model(OBS[5])
+    wm.update_world_model(OBS[6])
+    assert wm.connection_between("R1", "R2")["connected"] is None
+    assert wm.connection_between("R2", "R4")["connected"] is True
+
+
+@pytest.mark.parametrize("pose", [
+    MISSING, None, "north", {"x": 0.1, "heading": "N"}, {"x": None, "y": 4.0, "heading": "N"},
+    {"x": float("nan"), "y": 4.0, "heading": "N"}, {"x": float("inf"), "y": 4.0, "heading": "N"},
+    {"x": True, "y": 4.0, "heading": "N"}, {"x": 0.1, "y": 4.0}, {"x": 0.1, "y": 4.0, "heading": "up"}])
+def test_bad_pose_keeps_room_and_doorways_but_not_position(pose):
+    wm = replay(1)
+    wm.update_world_model(damaged(OBS[2], "pose", pose))
+    assert wm.current_room == "R1" and wm.connection_between("R0", "R1")["passable"] is True
+    assert wm.rooms["R1"]["xy"] is None and wm.rooms["R1"]["pose_count"] == 0  # unknown, not (0, 0)
+    assert [(i["step"], "pose" in i["reason"]) for i in wm.get_map()["ignored"]] == [(2, True)]
+    wm.update_world_model(OBS[3])  # the next good pose is used on its own
+    assert wm.rooms["R1"]["xy"] == pytest.approx([0.05, 4.49])
+
+
+def test_exits_other_than_nesw_are_recorded_and_ignored():
+    bad = ["UP", "n", "", None, 5, ["N"], {"doorway": True}, {"direction": "NE", "doorway": True}]
+    wm = feed(frame(0, "A", ["N", {"direction": "E", "doorway": True}] + bad))
+    assert list(wm.rooms["A"]["exits"]) == ["N", "E"] and len(wm.doors) == 2
+    assert len(wm.ignored) == len(bad) and all("exit" in i["reason"] for i in wm.ignored)
+
+
+@pytest.mark.parametrize("exits", [MISSING, None, "N", 5])
+def test_exits_that_are_not_a_list_are_recorded(exits):
+    wm = feed(damaged(frame(0, "A", []), "exits", exits))
+    assert wm.current_room == "A" and wm.doors == {}
+    assert len(wm.ignored) == 1 and "exit" in wm.ignored[0]["reason"]
+
+
+@pytest.mark.parametrize("exits", [MISSING, [], ["S", None]])
+def test_unreadable_exits_do_not_prove_there_is_no_doorway(exits):
+    first = [frame(0, "A", ["N"]), damaged(frame(1, "B", ["S"], "N"), "exits", exits)]
+    expected = False if exits == [] else None  # an empty list is readable: B has no other exits
+    assert feed(*first).connection_between("B", "C")["connected"] is expected
+    wm = feed(*first, frame(2, "B", ["S"], action="EXPLORE"))  # a later frame lists every exit
+    assert wm.connection_between("B", "C")["connected"] is False
+
+
+@pytest.mark.parametrize("status", ["success", "failed"])
+@pytest.mark.parametrize("direction", ["UP", None, ["N"]])
+def test_moves_in_a_bad_direction_create_no_doorway(status, direction):
+    wm = feed(frame(0, "A", ["N"]), frame(1, "B" if status == "success" else "A", ["S"], direction, status, "door_locked"))
+    assert all(d in ("N", "S") for r in wm.rooms.values() for d in r["exits"])
+    assert all(d["state"] == "unknown" for d in wm.doors.values())
+    assert len(wm.ignored) == 1 and "direction" in wm.ignored[0]["reason"]
+
+
+def test_glimpses_through_a_bad_exit_are_recorded_and_ignored():
+    look = frame(1, "A", ["N"], action="EXPLORE")
+    look["last_outcome"]["glimpses"] = {"N": ["bed"], "UP": ["sofa"]}
+    wm = feed(frame(0, "A", ["N"]), look)
+    assert list(wm.rooms["A"]["exits"]) == ["N"] and door(wm, "A", "N")["glimpses"][0]["labels"] == ["bed"]
+    assert len(wm.ignored) == 1 and "exit" in wm.ignored[0]["reason"]
+
+
+# ---------------------------------------------------------------- two doorways between the same rooms
+def test_two_doorways_one_open_one_locked_is_passable():
+    a, b = ["N", "E"], ["S", "W"]
+    wm = feed(frame(0, "A", a), frame(1, "B", b, "N"), frame(2, "A", a, "S"),
+              frame(3, "A", a, "N", "failed", "door_locked"), frame(4, "B", b, "E"))
+    assert door(wm, "A", "N")["state"] == "blocked" and door(wm, "A", "E")["state"] == "open"
+    for rooms in (("A", "B"), ("B", "A")):
+        answer = wm.connection_between(*rooms)
+        assert answer["connected"] is True and answer["passable"] is True
+        assert answer["door"]["id"] == "A:E"  # the one the robot can use
+    assert wm.shortest_known_route("A", "B")["directions"] == ["E"]
+    wm.update_world_model(frame(5, "B", b, "W", "failed", "door_locked"))  # now both are locked
+    assert wm.connection_between("A", "B")["passable"] is False
+
+
 # ---------------------------------------------------------------- simulator format, with our own small house
 def test_simulator_format_and_return(tmp_path):
     from curio_env import CurioEnv

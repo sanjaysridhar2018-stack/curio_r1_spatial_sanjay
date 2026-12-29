@@ -64,7 +64,10 @@
           "direction": "N"
         }
       ]
-    }
+    },
+    "all_doors": [
+      "R2:N"
+    ]
   },
   "status": "ok",
   "note": ""
