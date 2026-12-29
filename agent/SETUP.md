@@ -3,6 +3,7 @@
 ## Tools
 - Agent and model: Claude Code with Claude Opus 5.6, which wrote the code. A separate Claude chat helped with
   planning and checking, see [AI_USE.md](../AI_USE.md).
+- Editor: VS Code
 - Python version: 3.13.18 where the agent ran the code.
 
 ## Recreate the environment
@@ -26,4 +27,9 @@ It is the only agent instruction or config file in this repository. The mileston
 conversation and belong in the logs.
 
 ## Logs
-Raw logs belong in `agent/logs/`. The folder has only the kit's README so far.
+In [`agent/logs/`](logs/), word for word, with a note at the top of each file on what was left out:
+
+- [`2026-12-28_claude_code.md`](logs/2026-12-28_claude_code.md): the coding session, with every command and output
+- [`2026-12-28_project_chat.md`](logs/2026-12-28_project_chat.md): the project chat, where the milestones were given
+
+The log of the separate Claude chat is not added yet.
