@@ -102,7 +102,7 @@ Extra fields:
   for Round 2.
 - **Not used:** text on signs is stored, but matching ignores it.
 - **Not added yet:** the screen recording, and part 1 of the separate Claude chat's log. Part 2 is in
-  `agent/logs/`.
+  `agent/logs/`, with some messages removed and marked.
 - **Other tracks:** tracks 1 and 2 are the kit's starters, unchanged.
 
 ## Credit

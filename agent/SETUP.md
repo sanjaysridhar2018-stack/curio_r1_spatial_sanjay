@@ -34,4 +34,5 @@ In [`agent/logs/`](logs/), with a note at the top of each file on what was left 
 - [`2026-12-29_claude-code-chat.md`](logs/2026-12-29_claude-code-chat.md): a copy of the later part of the project
   chat, taken from the page
 - [`2026-12-29_claude-chat-part-2.md`](logs/2026-12-29_claude-chat-part-2.md): the separate Claude chat, copied from
-  the page. It starts partway through, and part 1 is not added yet.
+  the page. It starts partway through, and part 1 is not added yet. Sanjay's messages asking it to write the prompts were removed, and each
+  place is marked.

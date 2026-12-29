@@ -4,13 +4,14 @@
 
 I used two separate Claude sessions: Claude Code wrote the project code, and a Claude chat helped me
 plan, understand the ideas and check the code. The Claude Code logs are in
-`agent/logs/`. Part 2 of the Claude chat's log is there too, but part 1 is not added yet.
+`agent/logs/`. Part 2 of the Claude chat's log is there too, but part 1 is
+not added yet, and some of my messages in part 2 were removed and marked.
 
 | agent and model | what I used it for | which files / parts |
 |---|---|---|
 | Claude Code (Claude Opus 5.6) | Writing the code and tests, one milestone at a time | `starter/world_model.py`, `tests/`, `outputs/` |
 | Claude Code (Claude Opus 5.6) | Reviewing the rules in `CLAUDE.md` for conflicts before the object milestone | `CLAUDE.md` |
-| Claude chat (Claude Opus 5.6) | Cleaning and solididying milestonewise prompts which were written by me | `CLAUDE.md`, the prompts in the logs |
+| Claude chat (Claude Opus 5.6) | Writing the milestone prompts and CLAUDE.md from the goal and milestones I gave it. I reviewed and sent them. | `CLAUDE.md`, the prompts in the logs |
 | Claude chat (Claude Opus 5.6) | Checking each pushed milestone with separate tests, and explaining concepts (graphs, BFS, frames, Bayes filters, occupancy grids, ConceptGraphs) | No project files |
 | Claude chat (Claude Opus 5.6) | Writing the greedy vs optimal matching comparison | `tests/compare_matching.py` |
 | Claude chat (Claude Opus 5.6) | Drafting this page from what happened in the project | `AI_USE.md` |
@@ -38,7 +39,7 @@ real output. After each push, I had the separate Claude chat run the code again 
 
 **1. An old observation moved the robot back (Claude Code).**
 If an old frame arrived late, the model put the robot back in an earlier room. All 12 tests passed at
-that point, because none of them covered it. I found it while checking the code. Claude
+that point, because none of them covered it. I asked the Claude chat to verify the code, and it found this. Claude
 Code added a test for it, and the model now ignores old frames.
 
 **2. A locked door hid an open one (Claude Code).**
