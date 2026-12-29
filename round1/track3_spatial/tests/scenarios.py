@@ -31,6 +31,7 @@ def scenario(checks, answer, why):
 
 class House:
     """The real world: rooms, doorways and objects, a robot walking in it, and the model that watches."""
+    use_colour = True  # evaluate.py sets this to False for the ablation
 
     def __init__(self, rooms, doors, start, seed=0, pose_noise=0.0):
         self.rooms = rooms          # name -> true (x, y) of the centre
@@ -42,7 +43,7 @@ class House:
         self.objects = {}           # real name -> label, colour, room, position in the room, hidden
         self.room, self.heading, self.step = start, "N", 0
         self.rng, self.pose_noise = random.Random(seed), pose_noise
-        self.model = WorldModel()
+        self.model = WorldModel(use_colour=self.use_colour)
         self.sightings = []         # (step, real name, object id the model gave it)
         self.results = []           # (what, right answer, model's answer)
 
@@ -375,9 +376,9 @@ def hidden_cup_inspected_then_moved():
 @scenario("Identity survives long runs with noisy vision, in 20 houses with seeds 0-19 and 200 frames each.",
           "In every run: 10 objects, no ID mistakes, no object moved, and each object's true label and room.",
           "Nothing moves in this story. Every false positive, missed detection and mix-up is a camera error.")
-def long_noisy_run():
+def long_noisy_run(seeds=range(20)):
     total = None
-    for seed in range(20):
+    for seed in seeds:
         house = hub(seed=seed, pose_noise=0.15)
         house.put("red cup", "cup", "A", (1, 1), "red")
         house.put("other red cup", "cup", "D", (1, 1), "red")  # identical, in another room

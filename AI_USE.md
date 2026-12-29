@@ -57,7 +57,7 @@ writing any object code, and the rules were corrected first.
 **4. Greedy matching was described as good enough (Claude chat).**
 The chat first told me that greedy matching rarely causes problems. I asked for a test. On the supplied
 data it matched the optimal method on all 51 detections, but with two identical plants 0.6 m apart it
-gave 18.1% wrong IDs, against 0% for optimal. I kept greedy and list this as a limitation. The numbers
+gave 19.8% wrong IDs, against 0% for optimal. I kept greedy and list this as a limitation. The numbers
 come from `tests/compare_matching.py`.
 
 **5. The cup's old relation disappeared (Claude Code).**
