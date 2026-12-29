@@ -68,7 +68,8 @@ Objects
   one-object empty frame case below. Set status to contradicted, halve the confidence once per missed
   step, and list the explanations (moved, hidden, missed).
 - Empty frame: if two or more objects were expected, treat it as a camera failure. If only one was
-  expected, mark it missing. A frame with no detections field proves nothing.
+  expected, mark it missing. A frame with no detections field proves nothing. To count the expected
+  objects, count every object whose stored room is this one, including any already marked missing.
 - Seen again in the same place: set status back to known and keep the missing sighting in history.
 - Moves, to another room or within one: only if the object is already missing or was just missed in
   this frame, the label and known colour are the same, and it is the only candidate. Then restart
