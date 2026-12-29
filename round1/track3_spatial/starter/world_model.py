@@ -9,7 +9,7 @@ Store each object with separate identity, location, state and relations, e.g.
 """
 import copy
 import math
-from collections import deque
+from collections import Counter, deque
 
 DIRECTIONS = ("N", "E", "S", "W")
 OPPOSITE = {"N": "S", "S": "N", "E": "W", "W": "E"}
@@ -68,6 +68,8 @@ class WorldModel:
         self.rooms = {}      # room id -> visited room; its exits point to door ids
         self.doors = {}      # door id -> one record shared by the rooms on both sides
         self.objects = {}    # object id -> one record per real object, as far as we can tell
+        self.joined_ids = {}  # removed object id -> the id it was joined into
+        self.changes = []    # what changed, with the old and new belief and the evidence steps
         self.current_room = None
         self.last_step = None
         self.ignored = []    # every frame, or part of a frame, that we refused, and why
@@ -124,7 +126,27 @@ class WorldModel:
 
     def get_spatial_context(self, location):
         """-> neighbours (with status), objects here, relations, unknown exits"""
-        raise NotImplementedError
+        context = {"location": location, "status": "unknown", "neighbours": [], "unknown_exits": [], "objects": [],
+                   "missing_objects": [], "relations": []}
+        if location not in self.rooms:
+            return context  # never visited, so we know nothing about it
+        room = self.rooms[location]
+        context.update(status="known", source=room["last_seen_step"])
+        for direction, door_id in room["exits"].items():
+            door = self.doors[door_id]
+            other_room = self._other_side(door, location)
+            context["neighbours"].append({"direction": direction, "room": other_room, "door": door_id,
+                                          "state": door["state"], "status": door["status"], "source": door["source"]})
+            if other_room is None:
+                context["unknown_exits"].append(direction)
+        for obj in self.objects.values():
+            if obj["location"] == location:
+                missing = obj["status"] == "contradicted"
+                context["missing_objects" if missing else "objects"].append(self._summary(obj))
+                if not missing:
+                    for other in self.objects.values():
+                        context["relations"] += self._relations_from(obj, other)
+        return copy.deepcopy(context)
 
     def get_map(self):
         # A doorway with one known side must lead somewhere: that room is inferred, not visited.
@@ -136,7 +158,11 @@ class WorldModel:
         # Return a copy so that callers cannot change our beliefs.
         return copy.deepcopy({"step": self.last_step, "current_room": self.current_room, "rooms": self.rooms,
                               "doors": self.doors, "objects": self.objects, "inferred_rooms": inferred,
-                              "ignored": self.ignored})
+                              "changes": self.changes, "ignored": self.ignored})
+
+    def _record_change(self, step, what, id, old, new, evidence_steps):
+        self.changes.append({"step": step, "what": what, "id": id, "old": old, "new": new,
+                             "evidence_steps": sorted(set(evidence_steps))})
 
     # ---------------------------------------------------------- bad input
     def _ignore(self, step, room, reason):
@@ -201,6 +227,8 @@ class WorldModel:
         """Change the current belief. If it overturns an older one, keep the old one in the history."""
         if door["state"] not in ("unknown", state):
             event["overturned"] = {"state": door["state"], "source": door["source"], "status": "contradicted"}
+            self._record_change(event["step"], "doorway opened" if state == "open" else "doorway locked", door["id"],
+                                {"state": door["state"]}, {"state": state}, [door["source"], event["step"]])
         door.update(state=state, status="known", source=event["step"])
         door["history"].append(event)
 
@@ -266,9 +294,23 @@ class WorldModel:
 
     # ---------------------------------------------------------- objects
     def _see_objects(self, raw_detections, pose, step, room):
-        detections = self._join_duplicates(self._read_detections(raw_detections, pose, step, room))
+        """One frame, in this order: match, find missing objects, move, create new objects, join late."""
+        if not isinstance(raw_detections, list):
+            self._ignore(step, room, "detections is not a list")
+            return
+        usable, weak, unplaced = self._read_detections(raw_detections, pose, step, room)
+        detections = self._join_duplicates(usable)
+
+        # 1. Match. An object seen again in its own place cannot be the newer object that was linked to it.
         matches = self._match(detections, room)
-        # Any older object not seen in this frame could be the same thing as an unmatched detection.
+        for object_id in matches.values():
+            self._clear_doubt(object_id, step)
+
+        # 2. Find missing objects, 3. move the ones that were found elsewhere.
+        newly_missing = self._find_missing(detections, matches, weak, unplaced, step, room)
+        self._apply_moves(detections, matches, step, room)
+
+        # 4. Create new objects. Any older object not seen in this frame could be the same thing.
         unseen = [obj for obj in self.objects.values() if obj["id"] not in matches.values()]
         for i, d in enumerate(detections):
             if i not in matches:
@@ -280,25 +322,32 @@ class WorldModel:
             relations = self._translate_relations(d["relations"], matches[i], object_ids, step, room)
             self._add_sighting(self.objects[matches[i]], d, relations, step)
 
+        # 5. Join a newer object to an older one that turned out to be missing.
+        for obj in newly_missing:
+            self._join_late(obj, step)
+
     def _read_detections(self, raw_detections, pose, step, room):
-        """-> usable detections, placed in the house frame. Bad ones are ignored and recorded."""
-        if not isinstance(raw_detections, list):
-            self._ignore(step, room, "detections is not a list")
-            return []
-        detections = []
+        """-> (usable, weak, unplaced). Everything not usable is recorded as ignored.
+        weak: we doubt it, but it has a position, so it can protect a nearby object from being marked missing.
+        unplaced: labels of detections without a position, or None where even the label is missing."""
+        usable, weak, unplaced = [], [], []
         for d in map(as_dict, raw_detections):
             problem = detection_problem(d)
             if problem:
                 self._ignore(step, room, f"detection {d.get('det_id')!r} ({d.get('label')!r}): {problem}")
-                continue
-            detections.append({
-                "det_ids": [d["det_id"]] if isinstance(d.get("det_id"), str) else [],
-                "label": d["label"], "confidence": d["confidence"],
-                "xy": to_world_xy(pose, d["bearing_deg"], d["distance_m"]),
-                "partially_visible": d.get("partially_visible") is True,
-                "attributes": dict(as_dict(d.get("attributes"))),
-                "relations": d["relations"] if isinstance(d.get("relations"), list) else []})
-        return detections
+            if problem and problem.startswith("label"):
+                unplaced.append(None)
+            elif problem and "confidence" not in problem:
+                unplaced.append(d["label"])
+            else:
+                (weak if problem else usable).append({
+                    "det_ids": [d["det_id"]] if isinstance(d.get("det_id"), str) else [],
+                    "label": d["label"], "confidence": d.get("confidence"),
+                    "xy": to_world_xy(pose, d["bearing_deg"], d["distance_m"]),
+                    "partially_visible": d.get("partially_visible") is True,
+                    "attributes": dict(as_dict(d.get("attributes"))),
+                    "relations": d["relations"] if isinstance(d.get("relations"), list) else []})
+        return usable, weak, unplaced
 
     def _colours_clash(self, a, b):
         """True only if both colours are known and different."""
@@ -345,10 +394,108 @@ class WorldModel:
                 matches[i] = object_id
         return matches
 
+    def _find_missing(self, detections, matches, weak, unplaced, step, room):
+        """Mark objects that should be here but were not detected. -> those that were not missing before."""
+        expected = [obj for obj in self.objects.values() if obj["location"] == room]
+        if None in unplaced:  # something was seen, but we cannot tell what: it could be any of them
+            return []
+        if not detections and len(expected) >= 2:
+            self._ignore(step, room, "empty frame, but several objects were expected: treated as a camera failure")
+            return []
+        newly_missing = []
+        for obj in expected:
+            protected = obj["label"] in unplaced or any(
+                w["label"] == obj["label"] and not self._colours_clash(w, obj["state"])
+                and math.dist(w["xy"], obj["xy"]) <= MATCH_LIMIT_M for w in weak)
+            if obj["id"] in matches.values() or protected:
+                continue
+            if obj["status"] != "contradicted":
+                newly_missing.append(obj)
+                self._record_change(step, "object missing", obj["id"], {"location": room, "status": obj["status"]},
+                                    {"location": None, "status": "contradicted"}, [obj["last_seen_step"], step])
+            obj.update(status="contradicted", source=step, confidence=obj["confidence"] / 2)
+            obj["history"].append({"step": step, "event": "missed", "location": room, "confidence": obj["confidence"],
+                                   "explanations": ["moved", "hidden", "missed"]})
+        return newly_missing
+
+    def _identity(self, label, attributes):
+        """What must be equal before we call two things the same object. None: the colour is unknown."""
+        if not self.use_colour:
+            return (label,)
+        colour = attributes.get("color")
+        return None if colour is None else (label, colour)
+
+    def _apply_moves(self, detections, matches, step, room):
+        """A missing object moved here if it and one unmatched detection can only be each other."""
+        missing = [(self._identity(o["label"], o["state"]["attributes"]), o) for o in self.objects.values()
+                   if o["status"] == "contradicted"]
+        unmatched = [(self._identity(d["label"], d["attributes"]), i) for i, d in enumerate(detections)
+                     if i not in matches]
+        for identity, i in unmatched:
+            candidates = [o for other, o in missing if other == identity]
+            rivals = [k for other, k in unmatched if other == identity]
+            if identity is None or len(candidates) != 1 or len(rivals) != 1:
+                continue
+            obj = candidates[0]
+            matches[i] = obj["id"]
+            old = {"location": obj["location"], "xy": obj["xy"]}
+            new = {"location": room, "xy": list(detections[i]["xy"])}
+            self._record_change(step, "object moved", obj["id"], old, new, [obj["last_seen_step"], obj["source"], step])
+            obj["history"].append({"step": step, "event": "moved", "old": old, "new": new})
+            # Restart the average, so that old and new positions are not blended. Old relations no longer hold.
+            obj.update(location=room, xy=None, xy_count=0, status="known", relations=[], relations_source=step)
+
+    def _clear_doubt(self, object_id, step):
+        """This object is still in its place, so newer objects linked to it are different objects."""
+        for newer in self.objects.values():
+            if object_id in newer["maybe_same_as"]:
+                newer["maybe_same_as"].remove(object_id)
+                newer["history"].append({"step": step, "event": "not the same as", "object": object_id})
+
+    def _join_late(self, old, step):
+        """The old object is missing. If exactly one newer object may be the same one, they are one object."""
+        newer = [o for o in self.objects.values() if old["id"] in o["maybe_same_as"]
+                 and o["history"][0]["step"] > old["history"][0]["step"]]
+        if old["status"] != "contradicted" or len(newer) != 1 or newer[0]["status"] == "contradicted":
+            return
+        new = newer[0]
+        identity = self._identity(old["label"], old["state"]["attributes"])
+        if identity is None or identity != self._identity(new["label"], new["state"]["attributes"]):
+            return
+        # If the newer object could also be another missing one, joining would be a guess.
+        if any(self.objects[i]["status"] == "contradicted" for i in new["maybe_same_as"] if i != old["id"]):
+            return
+
+        self._record_change(step, "objects joined", old["id"], {"location": old["location"], "xy": old["xy"]},
+                            {"location": new["location"], "xy": new["xy"], "removed_id": new["id"]},
+                            [old["last_seen_step"], new["history"][0]["step"], step])
+        # Keep the older id and both histories. Everything else comes from the newer object.
+        history = sorted(old["history"] + new["history"], key=lambda e: e["step"])
+        history.append({"step": step, "event": "joined", "removed_id": new["id"]})
+        attributes = {**old["state"]["attributes"], **new["state"]["attributes"]}
+        links = [i for i in old["maybe_same_as"] + new["maybe_same_as"] if i != old["id"]]
+        old.update({**new, "id": old["id"], "history": history, "maybe_same_as": list(dict.fromkeys(links))})
+        old["state"]["attributes"] = attributes
+        old["label"] = self._usual_label(old)
+        del self.objects[new["id"]]
+        # Also redirect ids that were joined into the newer object before.
+        self.joined_ids = {i: old["id"] if kept == new["id"] else kept for i, kept in self.joined_ids.items()}
+        self.joined_ids[new["id"]] = old["id"]
+        # Relations and links that used the removed id now point to the older one.
+        for obj in self.objects.values():
+            renamed = [(kind, old["id"] if target == new["id"] else target) for kind, target in obj["relations"]]
+            obj["relations"] = [r for r in dict.fromkeys(renamed) if r[1] != obj["id"]]
+            links = [old["id"] if i == new["id"] else i for i in obj["maybe_same_as"]]
+            obj["maybe_same_as"] = [i for i in dict.fromkeys(links) if i != obj["id"]]
+
+    def _usual_label(self, obj):
+        """The most common label among the sightings. On a tie, Counter keeps the one seen first."""
+        return Counter(e["label"] for e in obj["history"] if e["event"] == "seen").most_common(1)[0][0]
+
     def _new_object(self, d, unseen, room):
         """Create an object for an unmatched detection. Its first sighting is added afterwards."""
         number = 1
-        while f"{d['label']}_{number}" in self.objects:
+        while f"{d['label']}_{number}" in self.objects or f"{d['label']}_{number}" in self.joined_ids:
             number += 1
         object_id = f"{d['label']}_{number}"
         # It may be an object we already know, seen in a new place. Link them, but do not merge.
@@ -357,7 +504,7 @@ class WorldModel:
         self.objects[object_id] = {
             "id": object_id, "label": d["label"], "location": room, "xy": None, "xy_count": 0,
             "state": {"attributes": {}, "partially_visible": False}, "relations": [], "relations_source": None,
-            "maybe_same_as": maybe, "history": []}
+            "maybe_same_as": maybe, "status": "known", "history": []}
         return object_id
 
     def _translate_relations(self, relations, own_id, object_ids, step, room):
@@ -384,13 +531,22 @@ class WorldModel:
         obj["state"]["partially_visible"] = d["partially_visible"]
         if not d["partially_visible"]:
             obj.update(relations=relations, relations_source=step)
+        if obj["status"] == "contradicted":
+            self._record_change(step, "object found again", obj["id"], {"location": None, "status": "contradicted"},
+                                {"location": obj["location"], "status": "known"}, [obj["source"], step])
         obj.update(last_seen_step=step, status="known", source=step, confidence=d["confidence"])
         obj["history"].append({"step": step, "event": "seen", "location": obj["location"], "xy": [x, y],
                                "label": d["label"], "confidence": d["confidence"], "attributes": d["attributes"],
                                "partially_visible": d["partially_visible"], "relations": relations})
+        obj["label"] = self._usual_label(obj)
+
+    def _summary(self, obj):
+        """The current belief about an object, without its history."""
+        return {key: value for key, value in obj.items() if key not in ("history", "relations", "relations_source")}
 
     def _find_objects(self, name, attributes=None):
         """name is an object id or a label. attributes, such as {"color": "red"}, must all match."""
+        name = self.joined_ids.get(name, name)
         if name in self.objects:
             return [self.objects[name]]
         found = [o for o in self.objects.values() if same_kind(o["label"], name)
@@ -420,7 +576,11 @@ class WorldModel:
             relation = {"from": a["id"], "type": kind, "to": target, "source": a["relations_source"], "status": "known"}
             # next_to works both ways, so b should report it too. "on" does not: a table never reports the cup.
             newer = b["relations_source"] is not None and b["relations_source"] > a["relations_source"]
-            if kind == "next_to" and newer and ("next_to", a["id"]) not in b["relations"]:
+            dropped = kind == "next_to" and newer and ("next_to", a["id"]) not in b["relations"]
+            missing_steps = [o["source"] for o in (a, b) if o["status"] == "contradicted"]
+            if missing_steps or a["location"] != b["location"]:
+                relation.update(status="contradicted", contradicted_by=max(missing_steps or [a["source"], b["source"]]))
+            elif dropped:
                 relation.update(status="contradicted", contradicted_by=b["relations_source"])
             found.append(relation)
         return found
@@ -476,4 +636,31 @@ class WorldModel:
 
     def promising_unexplored(self):
         """Unexplored places worth a visit, each with a reason (curiosity hook)."""
-        raise NotImplementedError
+        routes = self._routes_from(self.current_room)
+        places = []
+        for door in self.unverified_connections():
+            if door["state"] == "blocked":
+                continue  # locked doorways are listed under "recheck"
+            glimpsed = sorted({label for g in door["glimpses"] for label in g["labels"]})
+            reason = f"doorway {door['direction']} of {door['from']} was seen but never walked through"
+            if glimpsed:
+                reason += "; seen through it: " + ", ".join(glimpsed)
+            hops = len(routes[door["from"]]["directions"]) if door["from"] in routes else None
+            places.append({"door": door["door"], "from": door["from"], "direction": door["direction"], "hops": hops,
+                           "reason": reason, "source": door["source"]})
+        places.sort(key=lambda p: (p["hops"] is None, p["hops"] or 0))  # nearest first, no known route last
+
+        locked = [{"door": d["id"], "sides": dict(d["sides"]), "source": d["source"],
+                   "reason": f"found locked at step {d['source']}, it may be open again"}
+                  for d in self.doors.values() if d["state"] == "blocked"]
+        missing = [{"id": o["id"], "location": o["location"], "source": o["source"],
+                    "reason": f"last seen in {o['location']} at step {o['last_seen_step']}, "
+                              f"not there at step {o['source']}"}
+                   for o in self.objects.values() if o["status"] == "contradicted"]
+        none_because = None
+        if not places:
+            untried = len(self.unverified_connections())
+            none_because = (f"the only untried doorways ({untried}) are locked" if untried
+                            else f"every doorway seen so far ({len(self.doors)}) has been walked through")
+        return {"places": places, "none_because": none_because,
+                "recheck": {"locked_doorways": locked, "missing_objects": missing}}

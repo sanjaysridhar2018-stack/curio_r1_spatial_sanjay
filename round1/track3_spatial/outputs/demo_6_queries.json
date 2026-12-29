@@ -23,7 +23,7 @@
       ]
     },
     "red_cup_last_seen": {
-      "id": "cup_2",
+      "id": "cup_1",
       "label": "cup",
       "location": "R3",
       "xy": [
@@ -34,9 +34,7 @@
       "confidence": 0.97,
       "status": "known",
       "source": 19,
-      "maybe_same_as": [
-        "cup_1"
-      ]
+      "maybe_same_as": []
     }
   },
   "status": "ok",

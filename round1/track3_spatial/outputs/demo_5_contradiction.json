@@ -559,6 +559,7 @@
         "relations": [],
         "relations_source": 1,
         "maybe_same_as": [],
+        "status": "known",
         "history": [
           {
             "step": 0,
@@ -590,7 +591,6 @@
           }
         ],
         "last_seen_step": 1,
-        "status": "known",
         "source": 1,
         "confidence": 0.81
       },
@@ -612,6 +612,7 @@
         "relations": [],
         "relations_source": 20,
         "maybe_same_as": [],
+        "status": "known",
         "history": [
           {
             "step": 2,
@@ -711,7 +712,6 @@
           }
         ],
         "last_seen_step": 20,
-        "status": "known",
         "source": 20,
         "confidence": 0.9
       },
@@ -731,6 +731,7 @@
         "relations": [],
         "relations_source": 21,
         "maybe_same_as": [],
+        "status": "known",
         "history": [
           {
             "step": 4,
@@ -776,7 +777,6 @@
           }
         ],
         "last_seen_step": 21,
-        "status": "known",
         "source": 21,
         "confidence": 0.87
       },
@@ -796,6 +796,7 @@
         "relations": [],
         "relations_source": 21,
         "maybe_same_as": [],
+        "status": "known",
         "history": [
           {
             "step": 4,
@@ -841,7 +842,6 @@
           }
         ],
         "last_seen_step": 21,
-        "status": "known",
         "source": 21,
         "confidence": 0.83
       },
@@ -866,6 +866,7 @@
         ],
         "relations_source": 21,
         "maybe_same_as": [],
+        "status": "known",
         "history": [
           {
             "step": 4,
@@ -926,7 +927,6 @@
           }
         ],
         "last_seen_step": 21,
-        "status": "known",
         "source": 21,
         "confidence": 0.9
       },
@@ -953,6 +953,7 @@
         ],
         "relations_source": 22,
         "maybe_same_as": [],
+        "status": "known",
         "history": [
           {
             "step": 6,
@@ -1048,19 +1049,18 @@
           }
         ],
         "last_seen_step": 22,
-        "status": "known",
         "source": 22,
         "confidence": 0.96
       },
       "cup_1": {
         "id": "cup_1",
         "label": "cup",
-        "location": "R4",
+        "location": "R3",
         "xy": [
-          3.7766240456082727,
-          8.545642495546318
+          -3.930680250256361,
+          4.865055569961227
         ],
-        "xy_count": 2,
+        "xy_count": 1,
         "state": {
           "attributes": {
             "color": "red"
@@ -1070,15 +1070,16 @@
         "relations": [
           [
             "on",
-            "dining_table_1"
+            "counter_1"
           ],
           [
             "next_to",
-            "saucer_1"
+            "kettle_1"
           ]
         ],
-        "relations_source": 7,
+        "relations_source": 19,
         "maybe_same_as": [],
+        "status": "known",
         "history": [
           {
             "step": 6,
@@ -1129,12 +1130,65 @@
                 "saucer_1"
               ]
             ]
+          },
+          {
+            "step": 15,
+            "event": "missed",
+            "location": "R4",
+            "confidence": 0.48,
+            "explanations": [
+              "moved",
+              "hidden",
+              "missed"
+            ]
+          },
+          {
+            "step": 19,
+            "event": "moved",
+            "old": {
+              "location": "R4",
+              "xy": [
+                3.7766240456082727,
+                8.545642495546318
+              ]
+            },
+            "new": {
+              "location": "R3",
+              "xy": [
+                -3.930680250256361,
+                4.865055569961227
+              ]
+            }
+          },
+          {
+            "step": 19,
+            "event": "seen",
+            "location": "R3",
+            "xy": [
+              -3.930680250256361,
+              4.865055569961227
+            ],
+            "label": "cup",
+            "confidence": 0.97,
+            "attributes": {
+              "color": "red"
+            },
+            "partially_visible": false,
+            "relations": [
+              [
+                "on",
+                "counter_1"
+              ],
+              [
+                "next_to",
+                "kettle_1"
+              ]
+            ]
           }
         ],
-        "last_seen_step": 7,
-        "status": "known",
-        "source": 7,
-        "confidence": 0.96
+        "last_seen_step": 19,
+        "source": 19,
+        "confidence": 0.97
       },
       "dining_table_1": {
         "id": "dining_table_1",
@@ -1152,6 +1206,7 @@
         "relations": [],
         "relations_source": 22,
         "maybe_same_as": [],
+        "status": "known",
         "history": [
           {
             "step": 6,
@@ -1211,7 +1266,6 @@
           }
         ],
         "last_seen_step": 22,
-        "status": "known",
         "source": 22,
         "confidence": 0.95
       },
@@ -1231,6 +1285,7 @@
         "relations": [],
         "relations_source": 22,
         "maybe_same_as": [],
+        "status": "known",
         "history": [
           {
             "step": 6,
@@ -1290,7 +1345,6 @@
           }
         ],
         "last_seen_step": 22,
-        "status": "known",
         "source": 22,
         "confidence": 0.85
       },
@@ -1310,6 +1364,7 @@
         "relations": [],
         "relations_source": 17,
         "maybe_same_as": [],
+        "status": "known",
         "history": [
           {
             "step": 8,
@@ -1383,7 +1438,6 @@
           }
         ],
         "last_seen_step": 17,
-        "status": "known",
         "source": 17,
         "confidence": 0.93
       },
@@ -1403,6 +1457,7 @@
         "relations": [],
         "relations_source": 17,
         "maybe_same_as": [],
+        "status": "known",
         "history": [
           {
             "step": 8,
@@ -1476,7 +1531,6 @@
           }
         ],
         "last_seen_step": 17,
-        "status": "known",
         "source": 17,
         "confidence": 0.95
       },
@@ -1501,6 +1555,7 @@
         ],
         "relations_source": 19,
         "maybe_same_as": [],
+        "status": "known",
         "history": [
           {
             "step": 11,
@@ -1561,7 +1616,6 @@
           }
         ],
         "last_seen_step": 19,
-        "status": "known",
         "source": 19,
         "confidence": 0.97
       },
@@ -1581,6 +1635,7 @@
         "relations": [],
         "relations_source": 19,
         "maybe_same_as": [],
+        "status": "known",
         "history": [
           {
             "step": 11,
@@ -1626,7 +1681,6 @@
           }
         ],
         "last_seen_step": 19,
-        "status": "known",
         "source": 19,
         "confidence": 0.95
       },
@@ -1646,6 +1700,7 @@
         "relations": [],
         "relations_source": 19,
         "maybe_same_as": [],
+        "status": "known",
         "history": [
           {
             "step": 11,
@@ -1691,73 +1746,69 @@
           }
         ],
         "last_seen_step": 19,
-        "status": "known",
         "source": 19,
         "confidence": 0.89
-      },
-      "cup_2": {
-        "id": "cup_2",
-        "label": "cup",
-        "location": "R3",
-        "xy": [
-          -3.930680250256361,
-          4.865055569961227
-        ],
-        "xy_count": 1,
-        "state": {
-          "attributes": {
-            "color": "red"
-          },
-          "partially_visible": false
-        },
-        "relations": [
-          [
-            "on",
-            "counter_1"
-          ],
-          [
-            "next_to",
-            "kettle_1"
-          ]
-        ],
-        "relations_source": 19,
-        "maybe_same_as": [
-          "cup_1"
-        ],
-        "history": [
-          {
-            "step": 19,
-            "event": "seen",
-            "location": "R3",
-            "xy": [
-              -3.930680250256361,
-              4.865055569961227
-            ],
-            "label": "cup",
-            "confidence": 0.97,
-            "attributes": {
-              "color": "red"
-            },
-            "partially_visible": false,
-            "relations": [
-              [
-                "on",
-                "counter_1"
-              ],
-              [
-                "next_to",
-                "kettle_1"
-              ]
-            ]
-          }
-        ],
-        "last_seen_step": 19,
-        "status": "known",
-        "source": 19,
-        "confidence": 0.97
       }
     },
     "inferred_rooms": {},
+    "changes": [
+      {
+        "step": 15,
+        "what": "object missing",
+        "id": "cup_1",
+        "old": {
+          "location": "R4",
+          "status": "known"
+        },
+        "new": {
+          "location": null,
+          "status": "contradicted"
+        },
+        "evidence_steps": [
+          7,
+          15
+        ]
+      },
+      {
+        "step": 17,
+        "what": "doorway locked",
+        "id": "R4:W",
+        "old": {
+          "state": "open"
+        },
+        "new": {
+          "state": "blocked"
+        },
+        "evidence_steps": [
+          16,
+          17
+        ]
+      },
+      {
+        "step": 19,
+        "what": "object moved",
+        "id": "cup_1",
+        "old": {
+          "location": "R4",
+          "xy": [
+            3.7766240456082727,
+            8.545642495546318
+          ]
+        },
+        "new": {
+          "location": "R3",
+          "xy": [
+            -3.930680250256361,
+            4.865055569961227
+          ]
+        },
+        "evidence_steps": [
+          7,
+          15,
+          19
+        ]
+      }
+    ],
     "ignored": []
   },
   "status": "ok",
