@@ -230,8 +230,6 @@ Save this review. In AI_USE.md you could write: "I had Claude Code review the ru
 
 When it pushes, tell me and I'll rerun the edge cases before you start Prompt 3.
 
-[Removed by Sanjay: messages asking the Claude chat to write the prompts]
-
 Preparing a shorter version of the third prompt, noting when to paste it.
 
 Prompt 3 builds object tracking: it makes the robot remember that the plant at step 2 and the plant at step 20 are the same plant.
@@ -478,8 +476,7 @@ Compare matching
 Code
 ·PY
 
-create AI_USE.md and add all the necessary details [Removed by Sanjay: messages asking the Claude chat to write the prompts]
-
+create AI_USE.md and add all the necessary details 
 I've written AI_USE.md with what really happened so far, and the updated Prompt 4 is below for you to review.
 
 AI_USE.md
@@ -666,8 +663,6 @@ Document
 ·MD
 .gitignore
 GITIGNORE
-
-[Removed by Sanjay: messages asking the Claude chat to write the prompts]
 
 Here's the updated Prompt 5, matched to your current code. Send it after the test approval and the file cleanup are pushed.
 
