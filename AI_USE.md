@@ -37,9 +37,9 @@ real output. After each push, I had the separate Claude chat run the code again 
 
 ## Things the agents got wrong, and how they were caught
 
-**1. An old observation moved the robot back (Claude Code).**
+**1. An old observation moved the robot back .**
 If an old frame arrived late, the model put the robot back in an earlier room. All 12 tests passed at
-that point, because none of them covered it. I asked the Claude chat to verify the code, and it found this. Claude
+that point, because none of them covered it. I found this while verifying the code and asked claude code to fix it. Claude
 Code added a test for it, and the model now ignores old frames.
 
 **2. A locked door hid an open one (Claude Code).**
