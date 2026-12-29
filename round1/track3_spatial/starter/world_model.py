@@ -562,10 +562,30 @@ class WorldModel:
             for b in self._find_objects(obj_b):
                 key = frozenset((a["id"], b["id"]))
                 if a is not b and key not in pairs:  # skip an object with itself, and (b, a) after (a, b)
+                    relations = self._relations_from(a, b) + self._relations_from(b, a)
+                    if not relations:  # neither reports one now, so look for an old one
+                        relations = self._old_relations_from(a, b) + self._old_relations_from(b, a)
                     pairs[key] = {"objects": [a["id"], b["id"]], "same_room": a["location"] == b["location"],
                                   "last_seen_steps": [a["last_seen_step"], b["last_seen_step"]],
-                                  "relations": self._relations_from(a, b) + self._relations_from(b, a)}
+                                  "relations": relations}
         return {"pairs": list(pairs.values())}
+
+    def _old_relations_from(self, a, b):
+        """Relations to b that a reported in the past, with the first later step that spoke against each."""
+        found = {}  # relation type -> its latest report
+        for event in a["history"]:
+            clear = event["event"] == "seen" and not event["partially_visible"]
+            # History keeps the ids of that time, so translate ids that were joined into another object.
+            reported = [kind for kind, target in event["relations"]
+                        if self.joined_ids.get(target, target) == b["id"]] if clear else []
+            if clear or event["event"] in ("missed", "moved"):
+                for kind, relation in found.items():
+                    if kind not in reported:
+                        relation.setdefault("contradicted_by", event["step"])  # keep the first one
+            for kind in reported:
+                found[kind] = {"from": a["id"], "type": kind, "to": b["id"], "source": event["step"],
+                               "status": "contradicted"}
+        return list(found.values())
 
     def _relations_from(self, a, b):
         """What a's last clear sighting says about b, and whether a later sighting of b disagrees."""

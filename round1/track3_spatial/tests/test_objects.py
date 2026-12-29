@@ -46,15 +46,15 @@ def test_supplied_objects_rooms_steps_and_sightings():
     assert {i: (o["location"], o["last_seen_step"], seen(wm, i)) for i, o in wm.objects.items()} == {
         "mat_1": ("R0", 1, 2), "plant_1": ("R1", 20, 6),
         "coffee_table_1": ("R2", 21, 3), "remote_1": ("R2", 21, 3), "sofa_1": ("R2", 21, 3),
-        "chair_1": ("R4", 22, 4), "cup_1": ("R4", 7, 2), "saucer_1": ("R4", 22, 4), "dining_table_1": ("R4", 22, 4),
+        "chair_1": ("R4", 22, 4), "cup_1": ("R3", 19, 3), "saucer_1": ("R4", 22, 4), "dining_table_1": ("R4", 22, 4),
         "bed_1": ("R5", 17, 5), "lamp_1": ("R5", 17, 5),
-        "counter_1": ("R3", 19, 3), "fridge_1": ("R3", 19, 3), "kettle_1": ("R3", 19, 3), "cup_2": ("R3", 19, 1)}
+        "counter_1": ("R3", 19, 3), "fridge_1": ("R3", 19, 3), "kettle_1": ("R3", 19, 3)}
 
 
-def test_second_red_cup_may_be_the_first_one():
+def test_the_two_red_cup_sightings_are_one_cup():
     objects = replay(22).get_map()["objects"]
-    assert objects["cup_2"]["maybe_same_as"] == ["cup_1"]
-    assert all(o["maybe_same_as"] == [] for i, o in objects.items() if i != "cup_2")
+    assert [i for i, o in objects.items() if o["label"] == "cup"] == ["cup_1"]
+    assert all(o["maybe_same_as"] == [] for o in objects.values())
 
 
 def test_position_is_the_average_in_the_house_frame():
@@ -88,15 +88,17 @@ def test_relation_between_unrelated_or_unknown_objects():
     assert wm.relation_between("bed", "sofa")["pairs"][0]["relations"] == []
     assert wm.relation_between("bed", "sofa")["pairs"][0]["same_room"] is False
     assert wm.relation_between("cup", "piano")["pairs"] == []
-    pair, = wm.relation_between("cup", "cup")["pairs"]  # each pair once, never an object with itself
+    assert wm.relation_between("cup", "cup")["pairs"] == []  # there is one cup, never paired with itself
+    two = feed(look(0, det("d0", "cup", 1, 0, "red"), det("d1", "cup", 2, 0, "blue")))
+    pair, = two.relation_between("cup", "cup")["pairs"]  # each pair once
     assert set(pair["objects"]) == {"cup_1", "cup_2"}
 
 
 def test_last_seen():
     before, after = replay(9).last_seen("cup", color="red"), replay(22).last_seen("cup", color="red")
     assert (before["id"], before["location"], before["last_seen_step"], before["confidence"]) == ("cup_1", "R4", 7, 0.96)
-    assert (after["id"], after["location"], after["last_seen_step"], after["confidence"]) == ("cup_2", "R3", 19, 0.97)
-    assert after["maybe_same_as"] == ["cup_1"]
+    assert (after["id"], after["location"], after["last_seen_step"], after["confidence"]) == ("cup_1", "R3", 19, 0.97)
+    assert after["maybe_same_as"] == []
     assert replay(22).last_seen("cup", color="blue") is None
     assert replay(22).last_seen("piano") is None
 
@@ -143,13 +145,19 @@ def test_bad_pose_leaves_objects_alone_but_keeps_doorways():
     assert list(wm.rooms["A"]["exits"]) == ["N", "S"]
 
 
-def test_missing_or_empty_detections_change_no_object():
+def test_no_detections_field_changes_no_object():
     start = look(0, det("d0", "cup", 1, 0))
     nothing = look(1)
     del nothing["detections"]
-    for f in (nothing, look(1)):
-        wm = feed(start, f)
-        assert wm.get_map()["objects"] == feed(start).get_map()["objects"] and wm.ignored == []
+    wm = feed(start, nothing)
+    assert wm.get_map()["objects"] == feed(start).get_map()["objects"] and wm.ignored == []
+
+
+def test_empty_list_with_one_expected_object_marks_it_missing():
+    wm = feed(look(0, det("d0", "cup", 1, 0)), look(1))
+    cup = wm.objects["cup_1"]
+    assert (cup["status"], cup["source"], cup["last_seen_step"], cup["confidence"]) == ("contradicted", 1, 0, 0.45)
+    assert list(wm.objects) == ["cup_1"] and wm.ignored == []
 
 
 # ---------------------------------------------------------------- duplicates in one frame

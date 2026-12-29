@@ -127,6 +127,12 @@ def test_a_single_expected_object_goes_missing_in_an_empty_frame():
     assert "camera failure" in feed(look(0, red(1), bed()), look(1)).ignored[0]["reason"]
 
 
+def test_empty_frame_counts_objects_already_missing():
+    wm = feed(look(0, red(1), bed()), look(1, bed()), look(2))  # two expected: the bed and the missing cup
+    assert (wm.objects["bed_1"]["status"], wm.objects["cup_1"]["confidence"]) == ("known", 0.45)  # not halved again
+    assert "camera failure" in wm.ignored[0]["reason"]
+
+
 @pytest.mark.parametrize("weak, status", [
     (det("w", "cup", 1.5, 0, confidence=0.3), "known"), (det("w", "cup", 2.5, 0, confidence=0.3), "contradicted"),
     (det("w", "cup", 1, 0, "blue", confidence=0.3), "contradicted"), (det("w", "bowl", 1, 0, confidence=0.3), "contradicted")],
@@ -239,9 +245,20 @@ def test_relations_of_a_moved_cup():
     wm = replay(22)
     pair, = wm.relation_between("cup", "kettle")["pairs"]
     assert [(r["type"], r["source"], r["status"]) for r in pair["relations"]] == [("next_to", 19, "known")]
-    assert wm.relation_between("cup", "saucer")["pairs"][0]["relations"] == []
+    old = wm.relation_between("cup", "saucer")["pairs"][0]["relations"]  # from history, neither reports it now
+    assert [(r["from"], r["type"], r["to"], r["source"], r["status"], r["contradicted_by"]) for r in old] == [
+        ("cup_1", "next_to", "saucer_1", 7, "contradicted", 15), ("saucer_1", "next_to", "cup_1", 7, "contradicted", 15)]
     missing, = replay(15).relation_between("cup", "dining_table")["pairs"]
     assert [(r["type"], r["status"], r["contradicted_by"]) for r in missing["relations"]] == [("on", "contradicted", 15)]
+
+
+def test_old_relation_is_found_after_a_join_removed_the_id():
+    note = det("note", "note", 2, 0.5)
+    wm = feed(look(0, red(1), bed()), look(1, red(2), {**note, "relations": [{"type": "next_to", "target": "cup"}]}, room="B"),
+              look(2, bed()), look(3, red(2), note, room="B"))
+    assert cups(wm) == ["cup_1"]  # the note's history still says cup_2
+    relation, = wm.relation_between("note", "cup")["pairs"][0]["relations"]
+    assert (relation["to"], relation["source"], relation["status"], relation["contradicted_by"]) == ("cup_1", 1, "contradicted", 3)
 
 
 def test_promising_places_have_reasons():
