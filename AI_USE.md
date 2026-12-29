@@ -11,7 +11,7 @@ not added yet, and some of my messages in part 2 were removed and marked.
 |---|---|---|
 | Claude Code (Claude Opus 5.6) | Writing the code and tests, one milestone at a time | `starter/world_model.py`, `tests/`, `outputs/` |
 | Claude Code (Claude Opus 5.6) | Reviewing the rules in `CLAUDE.md` for conflicts before the object milestone | `CLAUDE.md` |
-| Claude chat (Claude Opus 5.6) | Writing the milestone prompts and CLAUDE.md from the goal and milestones I gave it. I reviewed and sent them. | `CLAUDE.md`, the prompts in the logs |
+| Claude chat (Claude Opus 5.6) | I wrote the milestones and the claude.md file and asked claude to polish it and add the necessary | `CLAUDE.md`, the prompts in the logs |
 | Claude chat (Claude Opus 5.6) | Checking each pushed milestone with separate tests, and explaining concepts (graphs, BFS, frames, Bayes filters, occupancy grids, ConceptGraphs) | No project files |
 | Claude chat (Claude Opus 5.6) | Writing the greedy vs optimal matching comparison | `tests/compare_matching.py` |
 | Claude chat (Claude Opus 5.6) | Drafting this page from what happened in the project | `AI_USE.md` |
