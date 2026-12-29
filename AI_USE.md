@@ -4,7 +4,7 @@
 
 I used two separate Claude sessions: Claude Code wrote the project code, and a Claude chat helped me
 plan, understand the ideas and check the code. The Claude Code logs are in
-`agent/logs/`. The Claude chat's log is not added yet.
+`agent/logs/`. Part 2 of the Claude chat's log is there too, but part 1 is not added yet.
 
 | agent and model | what I used it for | which files / parts |
 |---|---|---|

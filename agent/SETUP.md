@@ -27,9 +27,11 @@ It is the only agent instruction or config file in this repository. The mileston
 conversation and belong in the logs.
 
 ## Logs
-In [`agent/logs/`](logs/), word for word, with a note at the top of each file on what was left out:
+In [`agent/logs/`](logs/), with a note at the top of each file on what was left out:
 
 - [`2026-12-28_claude_code.md`](logs/2026-12-28_claude_code.md): the coding session, with every command and output
 - [`2026-12-28_project_chat.md`](logs/2026-12-28_project_chat.md): the project chat, where the milestones were given
-
-The log of the separate Claude chat is not added yet.
+- [`2026-12-29_claude-code-chat.md`](logs/2026-12-29_claude-code-chat.md): a copy of the later part of the project
+  chat, taken from the page
+- [`2026-12-29_claude-chat-part-2.md`](logs/2026-12-29_claude-chat-part-2.md): the separate Claude chat, copied from
+  the page. It starts partway through, and part 1 is not added yet.

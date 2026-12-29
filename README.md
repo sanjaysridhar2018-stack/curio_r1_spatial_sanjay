@@ -101,7 +101,8 @@ Extra fields:
 - **Not built:** `save()` and `load()` for keeping the map between runs, which the contract lists as optional
   for Round 2.
 - **Not used:** text on signs is stored, but matching ignores it.
-- **Not added yet:** the screen recording, and the log of the separate Claude chat.
+- **Not added yet:** the screen recording, and part 1 of the separate Claude chat's log. Part 2 is in
+  `agent/logs/`.
 - **Other tracks:** tracks 1 and 2 are the kit's starters, unchanged.
 
 ## Credit
